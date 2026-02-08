@@ -49,6 +49,7 @@
   justify-content: space-between;
   align-items: flex-start;
   border-bottom: 1px solid $border-light;
+  min-height: 88px;
 }
 
 .header-left {
@@ -59,34 +60,42 @@
   font-size: $font-size-heading;
   font-weight: $font-weight-bold;
   color: $text-dark;
-  margin: 0 0 4px 0;
+  margin: 0 0 6px 0;
+  line-height: 1.3;
 }
 
 .panel-subtitle {
   font-size: $font-size-body;
   color: $text-medium;
   margin: 0;
+  line-height: 1.5;
 }
 
 .header-actions {
   display: flex;
   gap: 12px;
-  margin-left: 16px;
+  margin-left: 20px;
+  align-items: flex-start;
 }
 
 // Buttons
 .btn-cancel {
   @include button-secondary;
   background: transparent;
-  border: none;
+  border: 1px solid $border-light;
+  padding: 8px 20px;
+  font-size: $font-size-body;
 
   &:hover {
     background-color: $bg-light;
+    border-color: $border-input;
   }
 }
 
 .btn-primary {
   @include button-primary;
+  padding: 8px 20px;
+  font-size: $font-size-body;
 }
 
 // Error Message
@@ -108,7 +117,7 @@
 }
 
 .form-group {
-  margin-bottom: 20px;
+  margin-bottom: 24px;
 }
 
 .form-label {
@@ -117,18 +126,21 @@
   font-weight: $font-weight-medium;
   color: $text-dark;
   margin-bottom: 8px;
+  line-height: 1.4;
 }
 
 .form-input {
   @include input-base;
-  height: 48px;
+  height: 44px;
 
   &.error {
     border-color: #DC2626;
+    box-shadow: 0 0 0 2px rgba(#DC2626, 0.1);
   }
 
   &:focus {
     border-color: $border-input-focus;
+    box-shadow: 0 0 0 2px rgba($primary-blue, 0.15);
   }
 }
 
@@ -143,8 +155,8 @@
 .status-select {
   ::ng-deep {
     .ng-select-container {
-      height: 48px;
-      min-height: 48px;
+      height: 44px;
+      min-height: 44px;
       border-radius: $border-radius-md;
       border-color: $border-input;
       padding-left: 4px;
@@ -156,7 +168,7 @@
 
     &.ng-select-focused .ng-select-container {
       border-color: $border-input-focus;
-      box-shadow: 0 0 0 2px rgba($primary-blue, 0.1);
+      box-shadow: 0 0 0 2px rgba($primary-blue, 0.15);
     }
   }
 }

@@ -54,7 +54,7 @@
               [class.current-period]="column.isCurrentPeriod"
             >
               @if (column.isCurrentPeriod) {
-                <span class="current-period-badge">Current month</span>
+                <span class="current-period-badge">{{ currentPeriodLabel() }}</span>
               }
               <span class="column-label">{{ column.label }}</span>
             </div>
@@ -114,8 +114,10 @@
                       >
                         <span class="dots">•••</span>
                         <div class="actions-dropdown">
-                          <button class="dropdown-item" (click)="onEditOrder(order)">Edit</button>
-                          <button class="dropdown-item" (click)="onDeleteOrder(order)">Delete</button>
+                          <div class="actions-dropdown-inner">
+                            <button class="dropdown-item" (click)="onEditOrder(order)">Edit</button>
+                            <button class="dropdown-item" (click)="onDeleteOrder(order)">Delete</button>
+                          </div>
                         </div>
                       </button>
                     </div>

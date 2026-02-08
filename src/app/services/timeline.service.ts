@@ -43,9 +43,9 @@ export class TimelineService {
   readonly columnWidth = computed(() => {
     switch (this.zoomLevelSignal()) {
       case 'month': return 100;
-      case 'week': return 80;
-      case 'day': return 60;
-      case 'hour': return 40;
+      case 'week': return 120;
+      case 'day': return 100;
+      case 'hour': return 60;
     }
   });
 

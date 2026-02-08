@@ -12,10 +12,10 @@
 // Header Section
 .timeline-header-section {
   padding: $container-padding;
-  padding-bottom: 16px;
+  padding-bottom: 20px;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 20px;
 }
 
 .timeline-title {
@@ -91,13 +91,15 @@
 
 .left-panel-header {
   height: $header-height;
-  padding: 0 $container-padding;
+  padding: 0 24px;
   display: flex;
   align-items: center;
   border-bottom: 1px solid $border-light;
   color: $text-light;
   font-size: $font-size-small;
   font-weight: $font-weight-medium;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
 }
 
 .left-panel-rows {
@@ -107,7 +109,7 @@
 
 .left-panel-row {
   height: $row-height;
-  padding: 0 $container-padding;
+  padding: 0 24px;
   display: flex;
   align-items: center;
   border-bottom: 1px solid $border-light;
@@ -265,17 +267,20 @@
   transform: translateY(-50%);
   height: $bar-height;
   border-radius: $border-radius-md;
-  padding: 0 12px;
+  padding: 0 16px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   cursor: pointer;
   min-width: 120px;
   z-index: 5;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  transition: box-shadow $transition-fast;
 
   &:hover {
     // Raise z-index so dropdown appears above other bars
     z-index: $z-index-dropdown + 1;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
 
     .actions-btn {
       opacity: 1;
@@ -306,7 +311,7 @@
   color: $text-dark;
   @include truncate;
   flex: 1;
-  margin-right: 8px;
+  margin-right: 12px;
 }
 
 .bar-right {
@@ -319,9 +324,10 @@
 .status-badge {
   font-size: $font-size-badge;
   font-weight: $font-weight-medium;
-  padding: $badge-padding-y $badge-padding-x;
+  padding: 4px 10px;
   border-radius: $border-radius-pill;
   white-space: nowrap;
+  line-height: 1.2;
 
   &.status-open {
     background-color: $status-open-bg;
@@ -348,15 +354,18 @@
 .actions-btn {
   background: none;
   border: none;
-  padding: 4px 8px;
+  padding: 4px 6px;
   cursor: pointer;
   opacity: 0;
-  transition: opacity $transition-fast;
+  transition: all $transition-fast;
   position: relative;
   border-radius: $border-radius-sm;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 
   &:hover {
-    background-color: rgba(0, 0, 0, 0.05);
+    background-color: rgba(0, 0, 0, 0.08);
 
     .actions-dropdown {
       display: block;
@@ -364,9 +373,10 @@
   }
 
   .dots {
-    font-size: 14px;
+    font-size: 16px;
     color: $text-medium;
-    letter-spacing: 1px;
+    letter-spacing: 0px;
+    line-height: 1;
   }
 }
 
@@ -376,18 +386,25 @@
   position: absolute;
   top: 100%;
   right: 0;
+  padding-top: 4px; // Visual gap via padding keeps hover continuity
+  background-color: transparent; // Transparent padding area
+  z-index: $z-index-dropdown;
+  min-width: 120px;
+}
+
+// Inner menu styling (applied via background on items container)
+.actions-dropdown-inner {
   background-color: $bg-white;
   border-radius: $border-radius-md;
   box-shadow: $shadow-dropdown;
-  z-index: $z-index-dropdown;
-  min-width: 100px;
+  border: 1px solid $border-light;
   overflow: hidden;
 }
 
 .dropdown-item {
   display: block;
   width: 100%;
-  padding: 12px 16px;
+  padding: 10px 16px;
   text-align: left;
   background: none;
   border: none;
@@ -399,5 +416,9 @@
 
   &:hover {
     background-color: $bg-row-hover;
+  }
+
+  &:not(:last-child) {
+    border-bottom: 1px solid $border-light;
   }
 }

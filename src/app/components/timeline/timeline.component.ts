@@ -66,6 +66,16 @@ export class TimelineComponent implements OnInit, AfterViewInit {
   selectedWorkCenterId = signal<string>('');
   selectedStartDate = signal<string>('');
 
+  // Current period label based on zoom level
+  readonly currentPeriodLabel = computed(() => {
+    switch (this.selectedZoom()) {
+      case 'hour': return 'Current hour';
+      case 'day': return 'Current day';
+      case 'week': return 'Current week';
+      case 'month': return 'Current month';
+    }
+  });
+
   // Track hovered row
   hoveredRowId = signal<string | null>(null);
 

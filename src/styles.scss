@@ -74,7 +74,7 @@ select {
 .ng-select {
   &.ng-select-single {
     .ng-select-container {
-      height: 48px;
+      height: 44px;
       border: 1px solid $border-input;
       border-radius: $border-radius-md;
 
@@ -90,7 +90,7 @@ select {
     &.ng-select-focused {
       .ng-select-container {
         border-color: $border-input-focus;
-        box-shadow: 0 0 0 2px rgba($primary-blue, 0.1);
+        box-shadow: 0 0 0 2px rgba($primary-blue, 0.15);
       }
     }
   }
@@ -103,12 +103,14 @@ select {
 
     .ng-dropdown-panel-items {
       .ng-option {
-        padding: 12px $input-padding-x;
+        padding: 10px $input-padding-x;
         font-size: $font-size-body;
+        color: $text-dark;
 
         &.ng-option-selected {
           background-color: $bg-light;
           color: $text-dark;
+          font-weight: $font-weight-medium;
         }
 
         &.ng-option-marked {
