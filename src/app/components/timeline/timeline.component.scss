@@ -274,6 +274,9 @@
   z-index: 5;
 
   &:hover {
+    // Raise z-index so dropdown appears above other bars
+    z-index: $z-index-dropdown + 1;
+
     .actions-btn {
       opacity: 1;
     }
