@@ -1,0 +1,127 @@
+// ===========================================
+// Design Tokens - Work Order Timeline
+// ===========================================
+
+// Primary Colors
+$primary-blue: #5B5FC7;
+$primary-blue-hover: #4F52B3;
+$naologic-blue: #4361EE;
+
+// Text Colors
+$text-dark: #1E2A47;
+$text-medium: #6B7280;
+$text-light: #9CA3AF;
+$text-placeholder: #A0AEC0;
+
+// Background Colors
+$bg-white: #FFFFFF;
+$bg-light: #F8F9FC;
+$bg-row-hover: #F3F4F8;
+$bg-panel-overlay: rgba(0, 0, 0, 0.3);
+
+// Border Colors
+$border-light: #E5E7EB;
+$border-input: #D1D5DB;
+$border-input-focus: #5B5FC7;
+
+// Status Badge Colors
+$status-open-bg: #D1FAE5;
+$status-open-text: #059669;
+$status-in-progress-bg: #E8E8FF;
+$status-in-progress-text: #5B5FC7;
+$status-complete-bg: #D1FAE5;
+$status-complete-text: #10B981;
+$status-blocked-bg: #FEF3C7;
+$status-blocked-text: #D97706;
+
+// Work Order Bar Colors
+$bar-open: #DBEAFE;
+$bar-in-progress: #E8E8FF;
+$bar-complete: #D1FAE5;
+$bar-blocked: #FEF3C7;
+
+// Current Month Indicator
+$current-month-bg: #DBEAFE;
+$current-month-text: #3B82F6;
+$current-month-line: #93C5FD;
+
+// ===========================================
+// Typography
+// ===========================================
+
+$font-family: 'Circular-Std', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+// Font Sizes
+$font-size-title: 24px;
+$font-size-heading: 18px;
+$font-size-body: 14px;
+$font-size-small: 12px;
+$font-size-badge: 11px;
+
+// Font Weights
+$font-weight-bold: 700;
+$font-weight-medium: 500;
+$font-weight-regular: 400;
+
+// Line Heights
+$line-height-normal: 1.5;
+$line-height-tight: 1.25;
+
+// ===========================================
+// Spacing
+// ===========================================
+
+// Layout
+$panel-width: 480px;
+$left-column-width: 280px;
+$row-height: 56px;
+$header-height: 40px;
+$bar-height: 36px;
+
+// Column Widths by Zoom Level
+$month-column-width: 100px;
+$week-column-width: 80px;
+$day-column-width: 60px;
+$hour-column-width: 40px;
+
+// Padding
+$container-padding: 32px;
+$panel-padding: 24px;
+$input-padding-y: 12px;
+$input-padding-x: 16px;
+$badge-padding-y: 4px;
+$badge-padding-x: 12px;
+
+// ===========================================
+// Border Radius
+// ===========================================
+
+$border-radius-sm: 4px;
+$border-radius-md: 8px;
+$border-radius-lg: 12px;
+$border-radius-pill: 20px;
+
+// ===========================================
+// Shadows
+// ===========================================
+
+$shadow-panel: -4px 0 24px rgba(0, 0, 0, 0.1);
+$shadow-dropdown: 0 4px 12px rgba(0, 0, 0, 0.15);
+$shadow-card: 0 2px 8px rgba(0, 0, 0, 0.08);
+
+// ===========================================
+// Transitions
+// ===========================================
+
+$transition-fast: 150ms ease;
+$transition-normal: 250ms ease;
+$transition-slow: 350ms ease;
+
+// ===========================================
+// Z-Index
+// ===========================================
+
+$z-index-dropdown: 100;
+$z-index-panel: 200;
+$z-index-overlay: 190;
+$z-index-tooltip: 300;

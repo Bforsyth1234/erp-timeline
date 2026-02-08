@@ -1,0 +1,17 @@
+import { Component } from '@angular/core';
+import { TimelineComponent } from './components/timeline/timeline.component';
+
+@Component({
+  selector: 'app-root',
+  standalone: true,
+  imports: [TimelineComponent],
+  template: '<app-timeline></app-timeline>',
+  styles: [`
+    :host {
+      display: block;
+      width: 100%;
+      height: 100vh;
+    }
+  `]
+})
+export class AppComponent {}

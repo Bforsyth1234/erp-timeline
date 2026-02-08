@@ -1,0 +1,114 @@
+<div class="panel-overlay" (click)="onOverlayClick($event)">
+  <div class="panel-container">
+    <!-- Panel Header -->
+    <header class="panel-header">
+      <div class="header-left">
+        <h2 class="panel-title">Work Order Details</h2>
+        <p class="panel-subtitle">Specify the dates, name and status for this order</p>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="btn-cancel" (click)="onCancel()">Cancel</button>
+        <button
+          type="button"
+          class="btn-primary"
+          (click)="onSubmit()"
+          [disabled]="isSubmitting()"
+        >
+          {{ mode === 'create' ? 'Create' : 'Save' }}
+        </button>
+      </div>
+    </header>
+
+    <!-- Error Message -->
+    @if (errorMessage()) {
+      <div class="error-message">
+        {{ errorMessage() }}
+      </div>
+    }
+
+    <!-- Form -->
+    <form [formGroup]="form" class="panel-form">
+      <!-- Work Order Name -->
+      <div class="form-group">
+        <label class="form-label">Work Order Name</label>
+        <input
+          type="text"
+          class="form-input"
+          formControlName="name"
+          placeholder="Acme Inc."
+          [class.error]="hasError('name')"
+        />
+        @if (hasError('name')) {
+          <span class="field-error">Work order name is required</span>
+        }
+      </div>
+
+      <!-- Status -->
+      <div class="form-group">
+        <label class="form-label">Status</label>
+        <ng-select
+          formControlName="status"
+          [items]="statusOptions"
+          bindLabel="label"
+          bindValue="value"
+          [clearable]="false"
+          [searchable]="false"
+          class="status-select"
+        >
+          <ng-template ng-label-tmp let-item="item">
+            <span class="status-option" [class]="item.badgeClass">
+              {{ item.label }}
+            </span>
+          </ng-template>
+          <ng-template ng-option-tmp let-item="item">
+            <span class="status-option-item">{{ item.label }}</span>
+          </ng-template>
+        </ng-select>
+      </div>
+
+      <!-- End Date -->
+      <div class="form-group">
+        <label class="form-label">End date</label>
+        <div class="date-input-wrapper">
+          <input
+            type="text"
+            class="form-input date-input"
+            [value]="formatDisplayDate(form.get('endDate')?.value)"
+            placeholder="MM.DD.YYYY"
+            [class.error]="hasError('endDate')"
+            readonly
+            #dpEndInput
+            ngbDatepicker
+            #dpEnd="ngbDatepicker"
+            (click)="dpEnd.toggle()"
+            [(ngModel)]="endDateModel"
+            [ngModelOptions]="{standalone: true}"
+            (dateSelect)="onEndDateChange($event)"
+          />
+        </div>
+      </div>
+
+      <!-- Start Date -->
+      <div class="form-group">
+        <label class="form-label">Start date</label>
+        <div class="date-input-wrapper">
+          <input
+            type="text"
+            class="form-input date-input"
+            [value]="formatDisplayDate(form.get('startDate')?.value)"
+            placeholder="MM.DD.YYYY"
+            [class.error]="hasError('startDate')"
+            readonly
+            #dpStartInput
+            ngbDatepicker
+            #dpStart="ngbDatepicker"
+            (click)="dpStart.toggle()"
+            [(ngModel)]="startDateModel"
+            [ngModelOptions]="{standalone: true}"
+            (dateSelect)="onStartDateChange($event)"
+          />
+        </div>
+      </div>
+    </form>
+  </div>
+</div>

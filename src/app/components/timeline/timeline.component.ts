@@ -1,0 +1,232 @@
+import {
+  Component,
+  OnInit,
+  AfterViewInit,
+  ViewChild,
+  ElementRef,
+  inject,
+  signal,
+  computed
+} from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { NgSelectModule } from '@ng-select/ng-select';
+
+import { WorkCenterService } from '../../services/work-center.service';
+import { WorkOrderService } from '../../services/work-order.service';
+import { TimelineService } from '../../services/timeline.service';
+import { WorkOrderDocument, getStatusLabel, getStatusBadgeClass } from '../../models/work-order.model';
+import { ZoomLevel, calculateBarPosition, toISODateString } from '../../utils/date.utils';
+import { WorkOrderPanelComponent } from '../work-order-panel/work-order-panel.component';
+
+interface ZoomOption {
+  label: string;
+  value: ZoomLevel;
+}
+
+@Component({
+  selector: 'app-timeline',
+  standalone: true,
+  imports: [CommonModule, FormsModule, NgSelectModule, WorkOrderPanelComponent],
+  templateUrl: './timeline.component.html',
+  styleUrl: './timeline.component.scss'
+})
+export class TimelineComponent implements OnInit, AfterViewInit {
+  @ViewChild('timelineGrid') timelineGrid!: ElementRef<HTMLDivElement>;
+  @ViewChild('timelineHeader') timelineHeader!: ElementRef<HTMLDivElement>;
+
+  // Inject services
+  private workCenterService = inject(WorkCenterService);
+  private workOrderService = inject(WorkOrderService);
+  private timelineService = inject(TimelineService);
+
+  // Zoom level options
+  readonly zoomOptions: ZoomOption[] = [
+    { label: 'Hour', value: 'hour' },
+    { label: 'Day', value: 'day' },
+    { label: 'Week', value: 'week' },
+    { label: 'Month', value: 'month' }
+  ];
+
+  // Current selected zoom level
+  selectedZoom = signal<ZoomLevel>('month');
+
+  // Work centers and work orders from services
+  readonly workCenters = computed(() => this.workCenterService.getAll());
+  readonly workOrders = computed(() => this.workOrderService.getAll());
+
+  // Timeline columns from service
+  readonly columns = computed(() => this.timelineService.columns());
+  readonly columnWidth = computed(() => this.timelineService.columnWidth());
+
+  // Panel state
+  isPanelOpen = signal(false);
+  panelMode = signal<'create' | 'edit'>('create');
+  selectedWorkOrder = signal<WorkOrderDocument | null>(null);
+  selectedWorkCenterId = signal<string>('');
+  selectedStartDate = signal<string>('');
+
+  // Track hovered row
+  hoveredRowId = signal<string | null>(null);
+
+  ngOnInit(): void {
+    // Initialize timeline with month view
+    this.timelineService.setZoomLevel('month');
+  }
+
+  ngAfterViewInit(): void {
+    // Scroll to center on current period after view init
+    setTimeout(() => this.scrollToCurrentPeriod(), 100);
+  }
+
+  /**
+   * Handle zoom level change
+   */
+  onZoomChange(zoom: ZoomLevel): void {
+    this.selectedZoom.set(zoom);
+    this.timelineService.setZoomLevel(zoom);
+    setTimeout(() => this.scrollToCurrentPeriod(), 100);
+  }
+
+  /**
+   * Scroll the timeline to center on the current period
+   */
+  scrollToCurrentPeriod(): void {
+    const index = this.timelineService.getCurrentPeriodIndex();
+    if (index >= 0 && this.timelineGrid) {
+      const scrollLeft = (index * this.columnWidth()) - (this.timelineGrid.nativeElement.clientWidth / 2);
+      this.timelineGrid.nativeElement.scrollLeft = Math.max(0, scrollLeft);
+    }
+  }
+
+  /**
+   * Sync header scroll with grid scroll
+   */
+  onGridScroll(event: Event): void {
+    const target = event.target as HTMLElement;
+    if (this.timelineHeader) {
+      this.timelineHeader.nativeElement.scrollLeft = target.scrollLeft;
+    }
+  }
+
+  /**
+   * Get work orders for a specific work center
+   */
+  getOrdersForWorkCenter(workCenterId: string): WorkOrderDocument[] {
+    return this.workOrders().filter(wo => wo.data.workCenterId === workCenterId);
+  }
+
+  /**
+   * Calculate bar style for a work order
+   */
+  getBarStyle(order: WorkOrderDocument): { [key: string]: string } {
+    const startDate = new Date(order.data.startDate);
+    const endDate = new Date(order.data.endDate);
+    const timelineStart = this.timelineService.startDate();
+    const timelineEnd = this.timelineService.endDate();
+
+    const { left, width } = calculateBarPosition(startDate, endDate, timelineStart, timelineEnd);
+
+    return {
+      left: `${left}%`,
+      width: `${width}%`
+    };
+  }
+
+  /**
+   * Get status badge class
+   */
+  getStatusClass(status: string): string {
+    return getStatusBadgeClass(status as any);
+  }
+
+  /**
+   * Get status label
+   */
+  getStatusText(status: string): string {
+    return getStatusLabel(status as any);
+  }
+
+  /**
+   * Handle click on empty timeline area to create new work order
+   */
+  onTimelineClick(event: MouseEvent, workCenterId: string): void {
+    // Don't trigger if clicking on a work order bar
+    if ((event.target as HTMLElement).closest('.work-order-bar')) {
+      return;
+    }
+
+    const gridElement = this.timelineGrid.nativeElement;
+    const rect = gridElement.getBoundingClientRect();
+    const clickX = event.clientX - rect.left + gridElement.scrollLeft;
+    const totalWidth = this.columns().length * this.columnWidth();
+
+    // Calculate the clicked date
+    const percentage = clickX / totalWidth;
+    const timelineStart = this.timelineService.startDate();
+    const timelineEnd = this.timelineService.endDate();
+    const totalRange = timelineEnd.getTime() - timelineStart.getTime();
+    const clickedDate = new Date(timelineStart.getTime() + (percentage * totalRange));
+
+    // Open create panel with pre-filled data
+    this.selectedWorkCenterId.set(workCenterId);
+    this.selectedStartDate.set(toISODateString(clickedDate));
+    this.selectedWorkOrder.set(null);
+    this.panelMode.set('create');
+    this.isPanelOpen.set(true);
+  }
+
+  /**
+   * Handle edit action from work order bar
+   */
+  onEditOrder(order: WorkOrderDocument): void {
+    this.selectedWorkOrder.set(order);
+    this.selectedWorkCenterId.set(order.data.workCenterId);
+    this.selectedStartDate.set(order.data.startDate);
+    this.panelMode.set('edit');
+    this.isPanelOpen.set(true);
+  }
+
+  /**
+   * Handle delete action from work order bar
+   */
+  onDeleteOrder(order: WorkOrderDocument): void {
+    this.workOrderService.delete(order.docId);
+  }
+
+  /**
+   * Close the panel
+   */
+  closePanel(): void {
+    this.isPanelOpen.set(false);
+    this.selectedWorkOrder.set(null);
+  }
+
+  /**
+   * Handle panel save/create
+   */
+  onPanelSave(): void {
+    this.closePanel();
+  }
+
+  /**
+   * Set hovered row
+   */
+  setHoveredRow(id: string | null): void {
+    this.hoveredRowId.set(id);
+  }
+
+  /**
+   * Check if column is current period
+   */
+  isCurrentPeriod(column: any): boolean {
+    return column.isCurrentPeriod;
+  }
+
+  /**
+   * Get total timeline width
+   */
+  get timelineWidth(): number {
+    return this.columns().length * this.columnWidth();
+  }
+}

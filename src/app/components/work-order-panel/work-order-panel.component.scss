@@ -1,0 +1,263 @@
+@import 'variables';
+@import 'mixins';
+
+// Panel Overlay
+.panel-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: $bg-panel-overlay;
+  z-index: $z-index-overlay;
+  display: flex;
+  justify-content: flex-end;
+  animation: fadeIn 0.2s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+// Panel Container
+.panel-container {
+  width: $panel-width;
+  max-width: 100%;
+  background-color: $bg-white;
+  height: 100%;
+  box-shadow: $shadow-panel;
+  z-index: $z-index-panel;
+  display: flex;
+  flex-direction: column;
+  animation: slideIn 0.3s ease;
+}
+
+@keyframes slideIn {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+// Panel Header
+.panel-header {
+  padding: $panel-padding;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  border-bottom: 1px solid $border-light;
+}
+
+.header-left {
+  flex: 1;
+}
+
+.panel-title {
+  font-size: $font-size-heading;
+  font-weight: $font-weight-bold;
+  color: $text-dark;
+  margin: 0 0 4px 0;
+}
+
+.panel-subtitle {
+  font-size: $font-size-body;
+  color: $text-medium;
+  margin: 0;
+}
+
+.header-actions {
+  display: flex;
+  gap: 12px;
+  margin-left: 16px;
+}
+
+// Buttons
+.btn-cancel {
+  @include button-secondary;
+  background: transparent;
+  border: none;
+
+  &:hover {
+    background-color: $bg-light;
+  }
+}
+
+.btn-primary {
+  @include button-primary;
+}
+
+// Error Message
+.error-message {
+  margin: 0 $panel-padding;
+  padding: 12px 16px;
+  background-color: #FEE2E2;
+  color: #DC2626;
+  border-radius: $border-radius-md;
+  font-size: $font-size-body;
+  margin-top: 16px;
+}
+
+// Form
+.panel-form {
+  padding: $panel-padding;
+  flex: 1;
+  overflow-y: auto;
+}
+
+.form-group {
+  margin-bottom: 20px;
+}
+
+.form-label {
+  display: block;
+  font-size: $font-size-body;
+  font-weight: $font-weight-medium;
+  color: $text-dark;
+  margin-bottom: 8px;
+}
+
+.form-input {
+  @include input-base;
+  height: 48px;
+
+  &.error {
+    border-color: #DC2626;
+  }
+
+  &:focus {
+    border-color: $border-input-focus;
+  }
+}
+
+.field-error {
+  display: block;
+  margin-top: 4px;
+  font-size: $font-size-small;
+  color: #DC2626;
+}
+
+// Status Select
+.status-select {
+  ::ng-deep {
+    .ng-select-container {
+      height: 48px;
+      min-height: 48px;
+      border-radius: $border-radius-md;
+      border-color: $border-input;
+      padding-left: 4px;
+
+      .ng-value-container {
+        padding-left: 12px;
+      }
+    }
+
+    &.ng-select-focused .ng-select-container {
+      border-color: $border-input-focus;
+      box-shadow: 0 0 0 2px rgba($primary-blue, 0.1);
+    }
+  }
+}
+
+.status-option {
+  display: inline-block;
+  padding: $badge-padding-y $badge-padding-x;
+  border-radius: $border-radius-pill;
+  font-size: $font-size-badge;
+  font-weight: $font-weight-medium;
+
+  &.status-open {
+    background-color: $status-open-bg;
+    color: $status-open-text;
+  }
+
+  &.status-in-progress {
+    background-color: $status-in-progress-bg;
+    color: $status-in-progress-text;
+  }
+
+  &.status-complete {
+    background-color: $status-complete-bg;
+    color: $status-complete-text;
+  }
+
+  &.status-blocked {
+    background-color: $status-blocked-bg;
+    color: $status-blocked-text;
+  }
+}
+
+.status-option-item {
+  font-size: $font-size-body;
+  color: $text-dark;
+}
+
+// Date Input
+.date-input-wrapper {
+  position: relative;
+}
+
+.date-input {
+  cursor: pointer;
+}
+
+.date-picker-popup {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  margin-top: 4px;
+  z-index: $z-index-dropdown;
+  background: $bg-white;
+  border: 1px solid $border-light;
+  border-radius: $border-radius-md;
+  box-shadow: $shadow-dropdown;
+
+  ::ng-deep {
+    .ngb-dp-header {
+      padding: 8px;
+      background: $bg-white;
+    }
+
+    .ngb-dp-navigation-chevron {
+      border-color: $text-dark;
+    }
+
+    .ngb-dp-arrow-btn {
+      &:hover {
+        background-color: $bg-light;
+      }
+    }
+
+    .ngb-dp-month-name {
+      font-weight: $font-weight-medium;
+      color: $text-dark;
+    }
+
+    .ngb-dp-weekday {
+      color: $text-light;
+      font-weight: $font-weight-medium;
+    }
+
+    .ngb-dp-day {
+      .btn-light {
+        border-radius: $border-radius-sm;
+        color: $text-dark;
+
+        &:hover {
+          background-color: $bg-row-hover;
+        }
+
+        &.bg-primary {
+          background-color: $primary-blue !important;
+          color: $bg-white;
+        }
+      }
+
+      .text-muted {
+        color: $text-light !important;
+      }
+    }
+  }
+}
