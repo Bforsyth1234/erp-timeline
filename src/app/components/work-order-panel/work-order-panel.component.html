@@ -1,5 +1,5 @@
-<div class="panel-overlay" (click)="onOverlayClick($event)">
-  <div class="panel-container">
+<div class="panel-overlay" [class.closing]="isClosing()" (click)="onOverlayClick($event)">
+  <div class="panel-container" [class.closing]="isClosing()">
     <!-- Panel Header -->
     <header class="panel-header">
       <div class="header-left">

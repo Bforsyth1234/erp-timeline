@@ -2,23 +2,27 @@
   <!-- Header Section -->
   <header class="timeline-header-section">
     <h1 class="timeline-title">Work Orders</h1>
-	  <div class="timeline-controls" aria-label="Timeline header controls">
-	    <div class="timeline-controls__timescale">
-	      <span class="timeline-controls__label">Timescale</span>
-	      <ng-select
-	        [items]="zoomOptions"
-	        bindLabel="label"
-	        bindValue="value"
-	        [ngModel]="selectedZoom()"
-	        (ngModelChange)="onZoomChange($event)"
-	        [clearable]="false"
-	        [searchable]="false"
-	        class="zoom-select"
-	      >
-	      </ng-select>
-	    </div>
-	    <span class="timeline-controls__current-period">{{ currentPeriodLabel() }}</span>
-	  </div>
+			  <div class="timeline-controls" aria-label="Timeline timescale control">
+			    <button
+			      type="button"
+			      class="timeline-controls__label"
+			      (click)="openZoomSelect(zoomSelect)"
+			      (keydown)="onTimescaleLabelKeydown($event, zoomSelect)"
+			    >Timescale</button>
+			    <ng-select
+			      #zoomSelect
+		      [items]="zoomOptions"
+		      bindLabel="label"
+		      bindValue="value"
+		      [ngModel]="selectedZoom()"
+		      (ngModelChange)="onZoomChange($event)"
+		      [clearable]="false"
+		      [searchable]="false"
+		      [appendTo]="'body'"
+		      class="zoom-select"
+		    >
+		    </ng-select>
+		  </div>
   </header>
 
   <!-- Timeline Grid Section -->
@@ -56,7 +60,11 @@
               [style.width.px]="columnWidth()"
               [class.current-period]="column.isCurrentPeriod"
             >
-              <span class="column-label">{{ column.label }}</span>
+	      	      @if (column.isCurrentPeriod) {
+	      	        <span class="current-period-badge">{{ currentPeriodLabel() }}</span>
+	      	      } @else {
+	      	        <span class="column-label">{{ column.label }}</span>
+	      	      }
             </div>
           }
         </div>

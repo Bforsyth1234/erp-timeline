@@ -30,21 +30,26 @@ $border-light: #E5E7EB;
 $border-input: #D1D5DB;
 $border-input-focus: #5B5FC7;
 
-// Status Badge Colors
-$status-open-bg: #DBEAFE;
-$status-open-text: #3B82F6;
-$status-in-progress-bg: #E8E8FF;
-$status-in-progress-text: #5B5FC7;
-$status-complete-bg: #D1FAE5;
-$status-complete-text: #10B981;
-$status-blocked-bg: #FEF3C7;
-$status-blocked-text: #D97706;
+// Status Badge Colors (from Sketch)
+$status-open-bg: #E4FDFF;
+$status-open-border: #CEFBFF;
+$status-open-text: #00B0BF;
+$status-in-progress-bg: #D6D8FF;
+$status-in-progress-text: #3E40DB;
+$status-complete-bg: #E1FFCC;
+$status-complete-text: #08A268;
+$status-blocked-bg: #FCEEB5;
+$status-blocked-text: #B13600;
 
-// Work Order Bar Colors
-$bar-open: #DBEAFE;
-$bar-in-progress: #E8E8FF;
-$bar-complete: #D1FAE5;
-$bar-blocked: #FEF3C7;
+// Work Order Bar Colors (from Sketch)
+$bar-open: rgba(101, 112, 255, 0.10);
+$bar-open-border: #C3C7FF;
+$bar-in-progress: #EDEEFF;
+$bar-in-progress-border: #DEE0FF;
+$bar-complete: #F8FFF3;
+$bar-complete-border: #D1FAB3;
+$bar-blocked: #FFFCF1;
+$bar-blocked-border: #FFF5CF;
 
 // Current Month Indicator
 $current-month-bg: #D4D7FF;
@@ -82,7 +87,7 @@ $panel-width: 480px;
 $left-column-width: 280px;
 $row-height: 56px;
 $header-height: 56px;
-$bar-height: 36px;
+$bar-height: 38px;
 
 // Column Widths by Zoom Level
 $month-column-width: 100px;

@@ -5,6 +5,7 @@ import {
   EventEmitter,
   OnInit,
   OnChanges,
+  OnDestroy,
   SimpleChanges,
   inject,
   signal,
@@ -86,7 +87,7 @@ class DotDateParserFormatter extends NgbDateParserFormatter {
   styleUrl: './work-order-panel.component.scss',
   providers: [{ provide: NgbDateParserFormatter, useClass: DotDateParserFormatter }]
 })
-export class WorkOrderPanelComponent implements OnInit, OnChanges, AfterViewInit {
+export class WorkOrderPanelComponent implements OnInit, OnChanges, OnDestroy, AfterViewInit {
   @Input() mode: 'create' | 'edit' = 'create';
   @Input() workOrder: WorkOrderDocument | null = null;
   @Input() workCenterId = '';
@@ -104,6 +105,8 @@ export class WorkOrderPanelComponent implements OnInit, OnChanges, AfterViewInit
   statusOptions = STATUS_OPTIONS;
   errorMessage = signal<string>('');
   isSubmitting = signal(false);
+  isClosing = signal(false);
+  private closeTimeout?: ReturnType<typeof setTimeout>;
 
   ngOnInit(): void {
     this.initForm();
@@ -224,7 +227,12 @@ export class WorkOrderPanelComponent implements OnInit, OnChanges, AfterViewInit
    * Handle cancel
    */
   onCancel(): void {
-    this.close.emit();
+    if (this.closeTimeout) clearTimeout(this.closeTimeout);
+    this.isClosing.set(true);
+    this.closeTimeout = setTimeout(() => {
+      this.close.emit();
+      this.closeTimeout = undefined;
+    }, 300);
   }
 
   /**
@@ -234,6 +242,13 @@ export class WorkOrderPanelComponent implements OnInit, OnChanges, AfterViewInit
     if ((event.target as HTMLElement).classList.contains('panel-overlay')) {
       this.close.emit();
     }
+  }
+
+  /**
+   * Cleanup timeout on destroy
+   */
+  ngOnDestroy(): void {
+    if (this.closeTimeout) clearTimeout(this.closeTimeout);
   }
 
   /**

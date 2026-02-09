@@ -30,54 +30,39 @@
 .timeline-controls {
   display: inline-flex;
   align-items: stretch;
-  height: 36px; // matches Sketch spec
-  width: fit-content;
+  height: 25px;
+  width: 146px;
   background-color: $bg-white;
-  border: 1px solid $border-light;
-  border-radius: $border-radius-md;
+  border: 0;
+  border-radius: 5px;
   overflow: hidden;
-  // Subtle elevation like the design
-  box-shadow: 0 2px 8px rgba(17, 24, 39, 0.06);
-
-  &:focus-within {
-    border-color: $border-input-focus;
-    box-shadow:
-      0 0 0 2px rgba($primary-blue, 0.15),
-      0 2px 8px rgba(17, 24, 39, 0.06);
-  }
-}
-
-.timeline-controls__timescale {
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-  padding: 0 12px 0 14px;
+  box-shadow: 1px 2.5px 3px -1.5px $timeline-control-shadow-color;
 }
 
 .timeline-controls__label {
-  font-size: $font-size-body;
-  font-weight: $font-weight-medium;
-  // Sketch shows a slightly bluer gray than our default text-medium
-  color: #587196;
-  white-space: nowrap;
-}
-
-.timeline-controls__current-period {
+  appearance: none;
+  border: 0;
+  margin: 0;
+  text-align: left;
+  cursor: pointer;
+  font-family: inherit;
+  flex: 0 0 75px;
+  height: 100%;
   display: inline-flex;
   align-items: center;
-  padding: 0 12px;
-  font-size: $font-size-small;
+  padding-left: 8px;
+  padding-right: 0;
+  font-size: 13px;
   font-weight: $font-weight-medium;
-  color: $current-month-text;
-  background-color: $current-month-bg;
-  border-left: 1px solid $border-light;
+  color: $timeline-timescale-label-text;
+  background: $timeline-timescale-label-bg;
   white-space: nowrap;
 }
 
 .zoom-select {
-  // Let the surrounding header control define the visual container
-  width: auto;
-  min-width: 78px;
+  flex: 0 0 71px;
+  width: 71px;
+  min-width: 71px;
   height: 100%;
 
   // Make the ng-select look like it is part of the unified header control
@@ -89,33 +74,36 @@
       border-radius: 0;
       background: transparent;
       box-shadow: none;
+      padding: 0 6px 0 8px; // Sketch: text starts at x=8, arrow ends at x=6 from right
 
       .ng-value-container {
-        padding-left: 0;
-        padding-right: 6px;
+        padding: 0;
 
         .ng-value {
-          color: $primary-blue;
-          font-weight: $font-weight-medium;
+          color: $timeline-primary-shade2;
+          font-weight: 600;
+          font-size: 13px;
         }
       }
     }
 
     ::ng-deep .ng-arrow-wrapper {
-      padding-right: 0;
-      width: 16px;
+      padding: 0;
+      width: 14px;
       display: flex;
       align-items: center;
       justify-content: flex-end;
     }
 
     ::ng-deep .ng-arrow {
-      border-color: $primary-blue transparent transparent;
+      border-color: $timeline-primary-shade2 transparent transparent;
+      border-width: 5px 4.235px 0;
     }
 
     &.ng-select-opened {
       ::ng-deep .ng-arrow {
-        border-color: transparent transparent $primary-blue;
+        border-color: transparent transparent $timeline-primary-shade2;
+        border-width: 0 4.235px 5px;
       }
     }
   }
@@ -207,11 +195,20 @@
   border-right: 1px solid $border-light;
   position: relative;
 
-  &.current-period {
-    .column-label {
-      color: $current-month-text;
-    }
-  }
+}
+
+.current-period-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 5px;
+  background-color: $current-month-bg;
+  color: $current-month-text;
+  font-size: 14px;
+  font-weight: $font-weight-medium;
+  white-space: nowrap;
 }
 
 .column-label {
@@ -317,33 +314,38 @@
   min-width: 120px;
   z-index: 5;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
-  transition: box-shadow $transition-fast;
+  transition: box-shadow $transition-fast, transform $transition-fast;
 
   &:hover {
     // Raise z-index so dropdown appears above other bars
     z-index: $z-index-dropdown + 1;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+    transform: translateY(calc(-50% - 1px)) scale(1.005);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
 
     .actions-btn {
       opacity: 1;
     }
   }
 
-  // Status-based background colors
+  // Status-based background colors (from Sketch)
   &.bar-open {
     background-color: $bar-open;
+    border: 1px solid $bar-open-border;
   }
 
   &.bar-in-progress {
     background-color: $bar-in-progress;
+    border: 1px solid $bar-in-progress-border;
   }
 
   &.bar-complete {
     background-color: $bar-complete;
+    border: 1px solid $bar-complete-border;
   }
 
   &.bar-blocked {
     background-color: $bar-blocked;
+    border: 1px solid $bar-blocked-border;
   }
 }
 
@@ -362,18 +364,19 @@
   gap: 8px;
 }
 
-// Status Badge
+// Status Badge (from Sketch: 22px tall, 5px radius)
 .status-badge {
   font-size: $font-size-badge;
   font-weight: $font-weight-medium;
   padding: 4px 10px;
-  border-radius: $border-radius-pill;
+  border-radius: 5px;
   white-space: nowrap;
   line-height: 1.2;
 
   &.status-open {
     background-color: $status-open-bg;
     color: $status-open-text;
+    border: 1px solid $status-open-border;
   }
 
   &.status-in-progress {

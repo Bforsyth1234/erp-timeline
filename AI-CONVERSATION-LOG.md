@@ -16,8 +16,11 @@ This document records the full AI-assisted conversation for the Work Order Sched
 5. [Task 5: Verify `FE-technical-test.md` Requirements (Work Order Timeline)](#task-5-verify-fe-technical-testmd-requirements-work-order-timeline)
 6. [Task 6: Fix `ExpressionChangedAfterItWasCheckedError` (WorkOrderPanel datepickers)](#task-6-fix-expressionchangedafteritwascheckederror-workorderpanel-datepickers)
 7. [Task 7: Update timeline background + remove timeline grid horizontal lines](#task-7-update-timeline-background--remove-timeline-grid-horizontal-lines)
-8. [Files Modified](#files-modified)
-9. [Summary](#summary)
+8. [Task 8: Understand + Fix `ExpressionChangedAfterItHasBeenCheckedError`](#task-8-understand--fix-expressionchangedafterithasbeencheckederror-workorderpanel-datepicker-click)
+9. [Task 9: Pixel-Perfect Timeline Header from Sketch](#task-9-pixel-perfect-timeline-header-from-sketch)
+10. [Task 10: Extract Work Order Status Styles from Sketch](#task-10-extract-work-order-status-styles-from-sketch)
+11. [Files Modified](#files-modified)
+12. [Summary](#summary)
 
 ---
 
@@ -440,4 +443,125 @@ made it easy to trigger Angular’s dev-mode “changed after check” guard.
 
 - Command: `cd work-order-timeline && npx ng build --configuration development`
 - Result: ✅ Success
+
+---
+
+## Task 9: Pixel-Perfect Timeline Header from Sketch
+
+### User Prompt
+
+> I need the timeline header to be pixel-perfect according to the design specifications. The "Timescale" dropdown and the "Current month" badge appear as separate, disconnected components. In the design specification, they should appear as a unified, cohesive header component with consistent styling and spacing.
+
+Follow-up:
+
+> I've connected the Sketch MCP server so you now have access to the Sketch design files. Please use the Sketch tools to inspect the timeline header design and extract exact measurements.
+
+### AI Analysis
+
+Used the Sketch MCP server to open and inspect the design file at `/Users/brooksforsyth/dev/erp-code-test/FE Take-Home Challenge.sketch`. Navigated the layer hierarchy to extract precise measurements:
+
+**Timescale control (outer):** 146×25px, radius 5px, fill `#FFFFFF`, shadow `x=1, y=2.5, blur=3, spread=-1.5, color=#C8CFE9`
+**Timescale label segment (left):** 75×25px, fill `#F1F3F8BF`, text 13px weight 500, color `#687196`
+**Dropdown value segment (right):** 71×25px, text 13px weight 600, color `#3E40DB` (swatch: `(1).primary.shade2` from Nao Design System v2)
+**Current month badge:** Separate element in the timeline grid header column (not part of the Timescale control)
+
+### Key Discovery
+
+The design shows the Timescale control as a **standalone 2-segment control** and the "Current month" badge as a **separate element** that appears in the current period's header column — not combined into one component.
+
+### Changes Made
+
+**`src/styles/_variables.scss`** — Added timeline-specific design tokens from Sketch
+**`src/app/components/timeline/timeline.component.scss`** — Pixel-perfect Timescale control styling (segment widths, shadows, typography)
+**`src/app/components/timeline/timeline.component.html`** — Restructured header to separate Timescale control from current-period badge; added `[appendTo]="'body'"` to ng-select to fix dropdown clipping
+
+### Issue Found & Fixed
+
+**Dropdown not opening after pixel-perfect updates:**
+- **Root Cause:** `overflow: hidden` on `.timeline-controls` (needed for 5px border-radius) was clipping the ng-select dropdown panel
+- **Fix:** Added `[appendTo]="'body'"` to `<ng-select>` so the dropdown renders at document body level
+
+### Verification
+
+- Command: `npm run build`
+- Result: ✅ Success
+
+---
+
+## Task 10: Extract Work Order Status Styles from Sketch
+
+### User Prompt
+
+> please go to sketch using the mcp and get the background styles for the statuses of each work order.
+
+Follow-up:
+
+> yes and update the AI-CONVERSATION-LOG.md file with this conversation
+
+### AI Analysis
+
+Used the Sketch MCP server to navigate the "Work Order Schedule" page across multiple artboards:
+- "Work Order Schedule - Default"
+- "Work Order Schedule - Status Dropdown"
+
+Inspected layer hierarchies recursively to find all work order bar groups and status badges, extracting fill colors, border colors, swatch references, and border-radius values.
+
+### Extracted Values
+
+**Common Properties:** Bar height 38px, bar radius 8px, badge height 22px, badge radius 5px, work order name text `#030929` (swatch: `(0).text-1` from Nao Design System v2)
+
+#### Open
+| Element | Property | Value |
+|---------|----------|-------|
+| Bar | Background | `#6570FF1A` (rgba(101, 112, 255, 0.1)) |
+| Bar | Border | `#C3C7FF` (enabled) |
+| Badge | Background | `#E4FDFF` |
+| Badge | Border | `#CEFBFF` (enabled) |
+| Badge | Text | `#00B0BF` (swatch: `(5).variation3.shade1`, Nao Design System v2) |
+
+#### In Progress
+| Element | Property | Value |
+|---------|----------|-------|
+| Bar | Background | `#EDEEFF` |
+| Bar | Border | `#DEE0FF` (enabled) |
+| Badge | Background | `#D6D8FF` |
+| Badge | Border | disabled |
+| Badge | Text | `#3E40DB` (swatch: `(1).primary.shade2`, Nao Design System v2) |
+
+#### Complete
+| Element | Property | Value |
+|---------|----------|-------|
+| Bar | Background | `#F8FFF3` |
+| Bar | Border | `#D1FAB3` (enabled, swatch: `4 - Element utility/success-2`, NDS Snowfox v3) |
+| Badge | Background | `#E1FFCC` |
+| Badge | Border | disabled |
+| Badge | Text | `#08A268` (swatch: `4 - Element utility/success-1`, NDS Snowfox v3) |
+
+#### Blocked
+| Element | Property | Value |
+|---------|----------|-------|
+| Bar | Background | `#FFFCF1` |
+| Bar | Border | `#FFF5CF` (enabled) |
+| Badge | Background | `#FCEEB5` |
+| Badge | Border | disabled |
+| Badge | Text | `#B13600` |
+
+### Changes Made
+
+**`src/styles/_variables.scss`:**
+- Updated all `$status-*` badge color variables to match Sketch values
+- Added `$status-open-border: #CEFBFF` for the Open badge border
+- Updated all `$bar-*` background color variables to match Sketch values
+- Added `$bar-*-border` variables for each status (`$bar-open-border`, `$bar-in-progress-border`, `$bar-complete-border`, `$bar-blocked-border`)
+- Updated `$bar-height` from 36px to 38px to match Sketch
+
+**`src/app/components/timeline/timeline.component.scss`:**
+- Added `border: 1px solid` to each `.bar-*` status class using the new border variables
+- Updated `.status-badge` border-radius from `$border-radius-pill` (20px) to `5px`
+- Added `border: 1px solid $status-open-border` to `.status-open` badge (only Open has an enabled border in Sketch)
+
+### Verification
+
+- Command: `npm run build`
+- Result: ✅ Success (396.87 kB bundle)
 

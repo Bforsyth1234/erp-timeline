@@ -20,6 +20,15 @@
   to { opacity: 1; }
 }
 
+@keyframes fadeOut {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+.panel-overlay.closing {
+  animation: fadeOut 0.2s ease forwards;
+}
+
 // Panel Container
 .panel-container {
   width: $panel-width;
@@ -40,6 +49,19 @@
   to {
     transform: translateX(0);
   }
+}
+
+@keyframes slideOut {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+
+.panel-container.closing {
+  animation: slideOut 0.3s ease forwards;
 }
 
 // Panel Header

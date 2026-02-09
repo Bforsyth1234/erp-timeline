@@ -10,7 +10,7 @@ import {
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { NgSelectModule } from '@ng-select/ng-select';
+import { NgSelectModule, NgSelectComponent } from '@ng-select/ng-select';
 
 import { WorkCenterService } from '../../services/work-center.service';
 import { WorkOrderService } from '../../services/work-order.service';
@@ -99,6 +99,18 @@ export class TimelineComponent implements OnInit, AfterViewInit {
     this.timelineService.setZoomLevel(zoom);
     setTimeout(() => this.scrollToCurrentPeriod(), 100);
   }
+
+	openZoomSelect(select: NgSelectComponent): void {
+		select.focus();
+		select.open();
+	}
+
+	onTimescaleLabelKeydown(event: KeyboardEvent, select: NgSelectComponent): void {
+		if (event.key === 'Enter' || event.key === ' ') {
+			event.preventDefault();
+			this.openZoomSelect(select);
+		}
+	}
 
   /**
    * Scroll the timeline to center on the current period
