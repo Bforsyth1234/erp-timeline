@@ -7,7 +7,11 @@ import {
   OnChanges,
   SimpleChanges,
   inject,
-  signal
+  signal,
+  HostListener,
+  ViewChild,
+  ElementRef,
+  AfterViewInit
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
@@ -82,7 +86,7 @@ class DotDateParserFormatter extends NgbDateParserFormatter {
   styleUrl: './work-order-panel.component.scss',
   providers: [{ provide: NgbDateParserFormatter, useClass: DotDateParserFormatter }]
 })
-export class WorkOrderPanelComponent implements OnInit, OnChanges {
+export class WorkOrderPanelComponent implements OnInit, OnChanges, AfterViewInit {
   @Input() mode: 'create' | 'edit' = 'create';
   @Input() workOrder: WorkOrderDocument | null = null;
   @Input() workCenterId = '';
@@ -90,6 +94,8 @@ export class WorkOrderPanelComponent implements OnInit, OnChanges {
 
   @Output() close = new EventEmitter<void>();
   @Output() save = new EventEmitter<void>();
+
+  @ViewChild('nameInput') nameInput!: ElementRef;
 
   private fb = inject(FormBuilder);
   private workOrderService = inject(WorkOrderService);
@@ -107,6 +113,14 @@ export class WorkOrderPanelComponent implements OnInit, OnChanges {
     if (changes['mode'] || changes['workOrder'] || changes['workCenterId'] || changes['startDate']) {
       this.initForm();
     }
+  }
+
+  ngAfterViewInit(): void {
+    setTimeout(() => {
+      if (this.nameInput) {
+        this.nameInput.nativeElement.focus();
+      }
+    }, 0);
   }
 
   private initForm(): void {
@@ -196,6 +210,14 @@ export class WorkOrderPanelComponent implements OnInit, OnChanges {
 
     this.isSubmitting.set(false);
     this.save.emit();
+  }
+
+  /**
+   * Handle Escape key press
+   */
+  @HostListener('document:keydown.escape')
+  onEscapeKey(): void {
+    this.onCancel();
   }
 
   /**

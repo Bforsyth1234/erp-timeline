@@ -37,6 +37,7 @@
           formControlName="name"
           placeholder="Acme Inc."
           [class.error]="hasError('name')"
+          #nameInput
         />
         @if (hasError('name')) {
           <span class="field-error">Work order name is required</span>
