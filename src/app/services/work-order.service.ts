@@ -1,4 +1,4 @@
-import { Injectable, signal, computed } from '@angular/core';
+import { Injectable, signal, computed, effect } from '@angular/core';
 import {
   WorkOrderDocument,
   WorkOrderStatus,
@@ -32,11 +32,20 @@ export interface ValidationResult {
   providedIn: 'root'
 })
 export class WorkOrderService {
+  private readonly STORAGE_KEY = 'erp-work-orders';
+
   // Using signals for reactive state management
-  private workOrdersSignal = signal<WorkOrderDocument[]>([...SAMPLE_WORK_ORDERS]);
+  private workOrdersSignal = signal<WorkOrderDocument[]>(this.loadFromStorage());
 
   // Public computed signal for read access
   readonly workOrders = computed(() => this.workOrdersSignal());
+
+  constructor() {
+    // Effect automatically persists whenever signal changes
+    effect(() => {
+      this.saveToStorage(this.workOrdersSignal());
+    });
+  }
 
   /**
    * Get all work orders
@@ -68,12 +77,21 @@ export class WorkOrderService {
     data: CreateWorkOrderData,
     excludeOrderId?: string
   ): ValidationResult {
+    console.log('[WorkOrderService.validate] Input data:', {
+      name: data.name,
+      workCenterId: data.workCenterId,
+      startDate: data.startDate,
+      endDate: data.endDate,
+      excludeOrderId
+    });
+
     // Check required fields
     if (!data.name?.trim()) {
       return { valid: false, error: 'Work order name is required' };
     }
 
     if (!data.workCenterId) {
+      console.error('[WorkOrderService.validate] workCenterId is empty!');
       return { valid: false, error: 'Work center is required' };
     }
 
@@ -87,15 +105,26 @@ export class WorkOrderService {
     }
 
     // Check for overlapping orders
+    const allOrders = this.workOrdersSignal();
+    const ordersOnSameCenter = allOrders.filter(o => o.data.workCenterId === data.workCenterId);
+    console.log('[WorkOrderService.validate] Orders on same work center:', ordersOnSameCenter.map(o => ({
+      docId: o.docId,
+      name: o.data.name,
+      startDate: o.data.startDate,
+      endDate: o.data.endDate
+    })));
+
     const overlapping = findOverlappingOrder(
       {
         workCenterId: data.workCenterId,
         startDate: data.startDate,
         endDate: data.endDate
       },
-      this.workOrdersSignal(),
+      allOrders,
       excludeOrderId
     );
+
+    console.log('[WorkOrderService.validate] Overlap check result:', overlapping ? overlapping.data.name : 'none');
 
     if (overlapping) {
       return {
@@ -186,5 +215,36 @@ export class WorkOrderService {
     );
 
     return true;
+  }
+
+  /**
+   * Load work orders from localStorage
+   * Falls back to sample data if localStorage is empty or corrupted
+   */
+  private loadFromStorage(): WorkOrderDocument[] {
+    try {
+      const stored = localStorage.getItem(this.STORAGE_KEY);
+      if (stored) {
+        const parsed = JSON.parse(stored);
+        if (Array.isArray(parsed)) {
+          return parsed;
+        }
+      }
+    } catch (e) {
+      console.error('Failed to load work orders from localStorage:', e);
+    }
+    return [...SAMPLE_WORK_ORDERS];
+  }
+
+  /**
+   * Save work orders to localStorage
+   * Logs error if quota is exceeded but continues working
+   */
+  private saveToStorage(orders: WorkOrderDocument[]): void {
+    try {
+      localStorage.setItem(this.STORAGE_KEY, JSON.stringify(orders));
+    } catch (e) {
+      console.error('Failed to save work orders to localStorage:', e);
+    }
   }
 }

@@ -15,7 +15,7 @@ $text-placeholder: #A0AEC0;
 
 // Background Colors
 $bg-white: #FFFFFF;
-$bg-light: #F8F9FC;
+$bg-light: #F7F9FC;
 $bg-row-hover: #F3F4F8;
 $bg-panel-overlay: rgba(0, 0, 0, 0.3);
 
@@ -25,8 +25,8 @@ $border-input: #D1D5DB;
 $border-input-focus: #5B5FC7;
 
 // Status Badge Colors
-$status-open-bg: #D1FAE5;
-$status-open-text: #059669;
+$status-open-bg: #DBEAFE;
+$status-open-text: #3B82F6;
 $status-in-progress-bg: #E8E8FF;
 $status-in-progress-text: #5B5FC7;
 $status-complete-bg: #D1FAE5;
@@ -75,14 +75,13 @@ $line-height-tight: 1.25;
 $panel-width: 480px;
 $left-column-width: 280px;
 $row-height: 56px;
-$header-height: 40px;
+$header-height: 56px;
 $bar-height: 36px;
 
 // Column Widths by Zoom Level
 $month-column-width: 100px;
 $week-column-width: 120px;
 $day-column-width: 100px;
-$hour-column-width: 60px;
 
 // Padding
 $container-padding: 32px;

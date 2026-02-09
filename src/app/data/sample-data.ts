@@ -10,7 +10,8 @@ export const SAMPLE_WORK_CENTERS: WorkCenterDocument[] = [
   createWorkCenter('wc-3', 'Konsulting Inc'),
   createWorkCenter('wc-4', 'McMarrow Distribution'),
   createWorkCenter('wc-5', 'Spartan Manufacturing'),
-  createWorkCenter('wc-6', 'Assembly Station Alpha')
+  createWorkCenter('wc-6', 'Assembly Station Alpha'),
+  createWorkCenter('wc-7', 'Blank')
 ];
 
 /**
@@ -214,39 +215,39 @@ export const SAMPLE_WORK_ORDERS: WorkOrderDocument[] = [
     'Assembly Batch 001',
     'wc-6',
     'complete',
-    '2025-08-01',
-    '2025-09-15'
-  ),
-  createWorkOrder(
-    'wo-9',
-    'Quality Check',
-    'wc-6',
-    'complete',
-    '2025-09-20',
-    '2025-10-30'
-  ),
-  createWorkOrder(
-    'wo-24',
-    'Assembly Batch 002',
-    'wc-6',
-    'complete',
-    '2025-11-05',
+    '2025-09-01',
     '2025-12-15'
   ),
-  createWorkOrder(
-    'wo-25',
-    'Integration Test',
-    'wc-6',
-    'in-progress',
-    '2025-12-20',
-    '2026-02-01'
-  ),
-  createWorkOrder(
-    'wo-26',
-    'Final Assembly',
-    'wc-6',
-    'blocked',
-    '2026-02-05',
-    '2026-03-30'
-  )
+  // createWorkOrder(
+  //   'wo-9',
+  //   'Quality Check',
+  //   'wc-6',
+  //   'complete',
+  //   '2025-09-20',
+  //   '2025-10-30'
+  // ),
+  // createWorkOrder(
+  //   'wo-24',
+  //   'Assembly Batch 002',
+  //   'wc-6',
+  //   'complete',
+  //   '2025-11-05',
+  //   '2025-12-15'
+  // ),
+  // createWorkOrder(
+  //   'wo-25',
+  //   'Integration Test',
+  //   'wc-6',
+  //   'in-progress',
+  //   '2025-12-20',
+  //   '2026-02-01'
+  // ),
+  // createWorkOrder(
+  //   'wo-26',
+  //   'Final Assembly',
+  //   'wc-6',
+  //   'blocked',
+  //   '2026-02-05',
+  //   '2026-03-30'
+  // )
 ];

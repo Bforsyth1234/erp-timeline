@@ -40,16 +40,15 @@ export class TimelineComponent implements OnInit, AfterViewInit {
   private workOrderService = inject(WorkOrderService);
   private timelineService = inject(TimelineService);
 
-  // Zoom level options
+  // Zoom level options (Day/Week/Month per spec)
   readonly zoomOptions: ZoomOption[] = [
-    { label: 'Hour', value: 'hour' },
     { label: 'Day', value: 'day' },
     { label: 'Week', value: 'week' },
     { label: 'Month', value: 'month' }
   ];
 
-  // Current selected zoom level
-  selectedZoom = signal<ZoomLevel>('month');
+  // Current selected zoom level (Day is the default per spec)
+  selectedZoom = signal<ZoomLevel>('day');
 
   // Work centers and work orders from services
   readonly workCenters = computed(() => this.workCenterService.getAll());
@@ -69,7 +68,6 @@ export class TimelineComponent implements OnInit, AfterViewInit {
   // Current period label based on zoom level
   readonly currentPeriodLabel = computed(() => {
     switch (this.selectedZoom()) {
-      case 'hour': return 'Current hour';
       case 'day': return 'Current day';
       case 'week': return 'Current week';
       case 'month': return 'Current month';
@@ -79,9 +77,13 @@ export class TimelineComponent implements OnInit, AfterViewInit {
   // Track hovered row
   hoveredRowId = signal<string | null>(null);
 
+  // Tooltip state - tracks mouse position and whether over empty space
+  tooltipLeft = signal(0);
+  isOverEmptySpace = signal(false);
+
   ngOnInit(): void {
-    // Initialize timeline with month view
-    this.timelineService.setZoomLevel('month');
+    // Initialize timeline with day view (default per spec)
+    this.timelineService.setZoomLevel('day');
   }
 
   ngAfterViewInit(): void {
@@ -120,10 +122,21 @@ export class TimelineComponent implements OnInit, AfterViewInit {
   }
 
   /**
-   * Get work orders for a specific work center
+   * Get work orders for a specific work center, filtered to the visible timeline range
    */
   getOrdersForWorkCenter(workCenterId: string): WorkOrderDocument[] {
-    return this.workOrders().filter(wo => wo.data.workCenterId === workCenterId);
+    const timelineStart = this.timelineService.startDate();
+    const timelineEnd = this.timelineService.endDate();
+
+    return this.workOrders().filter(wo => {
+      if (wo.data.workCenterId !== workCenterId) return false;
+
+      const orderStart = new Date(wo.data.startDate);
+      const orderEnd = new Date(wo.data.endDate);
+
+      // Only include orders that overlap with the visible timeline range
+      return orderStart < timelineEnd && orderEnd > timelineStart;
+    });
   }
 
   /**
@@ -224,6 +237,24 @@ export class TimelineComponent implements OnInit, AfterViewInit {
    */
   setHoveredRow(id: string | null): void {
     this.hoveredRowId.set(id);
+    if (id === null) {
+      this.isOverEmptySpace.set(false);
+    }
+  }
+
+  /**
+   * Track mouse movement over grid row to position tooltip
+   */
+  onRowMouseMove(event: MouseEvent): void {
+    const target = event.target as HTMLElement;
+    const isOverBar = !!target.closest('.work-order-bar');
+    this.isOverEmptySpace.set(!isOverBar);
+
+    if (!isOverBar) {
+      const rowElement = event.currentTarget as HTMLElement;
+      const rowRect = rowElement.getBoundingClientRect();
+      this.tooltipLeft.set(event.clientX - rowRect.left);
+    }
   }
 
   /**

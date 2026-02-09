@@ -13,8 +13,11 @@ This document records the full AI-assisted conversation for the Work Order Sched
 2. [Task 2: Comprehensive QA Review](#task-2-comprehensive-qa-review)
 3. [Task 3: Dynamic Current Period Label](#task-3-dynamic-current-period-label)
 4. [Task 4: Fix Actions Dropdown Disappearing](#task-4-fix-actions-dropdown-disappearing)
-5. [Files Modified](#files-modified)
-6. [Summary](#summary)
+5. [Task 5: Verify `FE-technical-test.md` Requirements (Work Order Timeline)](#task-5-verify-fe-technical-testmd-requirements-work-order-timeline)
+6. [Task 6: Fix `ExpressionChangedAfterItWasCheckedError` (WorkOrderPanel datepickers)](#task-6-fix-expressionchangedafteritwascheckederror-workorderpanel-datepickers)
+7. [Task 7: Update timeline background + remove timeline grid horizontal lines](#task-7-update-timeline-background--remove-timeline-grid-horizontal-lines)
+8. [Files Modified](#files-modified)
+9. [Summary](#summary)
 
 ---
 
@@ -296,3 +299,145 @@ This ensures the mouse can travel from **button → transparent padding → visi
 Every change was verified with a successful `ng build` before being considered complete. No warnings or errors were introduced at any point during the session.
 
 ---
+
+## Task 5: Verify `FE-technical-test.md` Requirements (Work Order Timeline)
+
+### User Prompt
+
+> please go through and verify each requirement is met in the fe-technical-test.md file.
+
+### Outcome
+
+The AI reviewed the implementation against the written requirements and identified a small set of mismatches. The user approved fixes.
+
+### Issues Found (and Fixed)
+
+| Area | Issue | Fix |
+|---|---|---|
+| Timeline zoom | Default zoom was `month` but spec requires **Day** | Set default zoom to `day` |
+| Sample data | Invalid date string typo `2025-012-15` | Corrected to `2025-12-15` |
+| Status badge | **Open** badge colors were not blue per spec | Updated SCSS variables for Open badge to blue |
+| Panel form | Field order had End Date before Start Date | Reordered fields so Start Date appears first |
+| Zoom options | `hour` zoom existed though spec only requires Day/Week/Month | Removed `hour` from types, UI, and date utils |
+
+### Files Modified
+
+- `src/app/components/timeline/timeline.component.ts`
+- `src/app/services/timeline.service.ts`
+- `src/app/utils/date.utils.ts`
+- `src/app/data/sample-data.ts`
+- `src/styles/_variables.scss`
+- `src/app/components/work-order-panel/work-order-panel.component.html`
+
+### Verification
+
+- Command: `npx ng build --configuration development`
+- Result: ✅ Success
+
+---
+
+## Task 6: Fix `ExpressionChangedAfterItWasCheckedError` (WorkOrderPanel datepickers)
+
+### User Prompt
+
+> fix this
+
+### Problem
+
+Runtime error: `ExpressionChangedAfterItWasCheckedError` involving `ng-untouched` / `ng-touched` in `WorkOrderPanelComponent`.
+
+### Root Cause
+
+The panel date inputs were inside a reactive form (`[formGroup]`) but also used template-driven bindings (`[(ngModel)]` with `standalone: true`).
+This mixes two form systems on the same inputs and can trigger change-detection errors.
+
+### Fix
+
+- Removed `ngModel` usage from the datepicker inputs and bound them via reactive forms using `formControlName`.
+- Updated the form to store `NgbDateStruct` values for `startDate`/`endDate` and convert to ISO strings only on submit.
+- Removed `FormsModule` from the component’s standalone imports (reactive forms only).
+
+### Files Modified
+
+- `src/app/components/work-order-panel/work-order-panel.component.ts`
+- `src/app/components/work-order-panel/work-order-panel.component.html`
+
+### Verification
+
+- Command: `npx ng build --configuration development`
+- Result: ✅ Success
+
+---
+
+## Task 7: Update timeline background + remove timeline grid horizontal lines
+
+### User Prompt
+
+> make the background #F7F9FC and remove the horizontal lins except for the first column
+
+### Context
+
+The user provided updated design screenshots from Sketch indicating the timeline area should use a very light blue-gray background (`#F7F9FC`) and the timeline grid should not show horizontal row divider lines (row separators should remain in the left “Work Center” column).
+
+### Changes Made
+
+**`src/styles/_variables.scss`**
+- Updated `$bg-light` from `#F8F9FC` → `#F7F9FC`
+
+**`src/app/components/timeline/timeline.component.scss`**
+- Applied `$bg-light` as the page/timeline background
+- Kept header/left column surfaces white (`$bg-white`) for contrast
+- Removed horizontal row divider lines in the timeline grid by setting `.grid-row { border-bottom: 0; }`
+- Left column row dividers were left intact (`.left-panel-row` still has its border)
+
+### Verification
+
+- Command: `npx ng build --configuration development`
+- Result: ✅ Success
+
+---
+
+## Task 8: Understand + Fix `ExpressionChangedAfterItHasBeenCheckedError` (WorkOrderPanel datepicker click)
+
+### User Prompt
+
+> Understand this error
+
+Follow-up:
+
+> lets do b and when complete add this conversation to AI-CONVERSATION-LOG.md
+
+### Problem
+
+Runtime error on clicking the Start/End Date inputs:
+
+- `NG0100: ExpressionChangedAfterItHasBeenCheckedError`
+- Previous value for `ng-untouched`: `true`; current value: `false`
+
+### Root Cause
+
+The date inputs are reactive-form controls (`formControlName`) and the template was also manually setting the DOM value via `[value]="formatDisplayDate(...)"`.
+On click, `ngbDatepicker` toggle/open can cause the control status to change (untouched → touched) during the same change-detection turn.
+The combination of:
+
+- a click handler that opens the datepicker, and
+- a competing manual `[value]` binding on the same input
+
+made it easy to trigger Angular’s dev-mode “changed after check” guard.
+
+### Fix (Option B)
+
+- Added a component-scoped `NgbDateParserFormatter` to format dates as `MM.DD.YYYY` (matching the placeholder)
+- Removed manual `[value]` bindings from the date inputs (let the ng-bootstrap value accessor write the value)
+- Deferred the datepicker `toggle()` to the next microtask to avoid NG0100 when form control status flips
+
+### Files Modified
+
+- `src/app/components/work-order-panel/work-order-panel.component.ts`
+- `src/app/components/work-order-panel/work-order-panel.component.html`
+
+### Verification
+
+- Command: `cd work-order-timeline && npx ng build --configuration development`
+- Result: ✅ Success
+

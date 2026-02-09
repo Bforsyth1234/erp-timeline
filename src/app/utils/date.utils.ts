@@ -2,7 +2,7 @@
  * Date utility functions for timeline calculations
  */
 
-export type ZoomLevel = 'hour' | 'day' | 'week' | 'month';
+export type ZoomLevel = 'day' | 'week' | 'month';
 
 /**
  * Format a date as ISO string (YYYY-MM-DD)
@@ -220,14 +220,7 @@ export function generateTimelineColumns(
         currentDate = addDays(currentDate, 1);
         break;
 
-      case 'hour':
-        label = formatHourLabel(currentDate);
-        const now = new Date();
-        isCurrentPeriod = currentDate.getHours() === now.getHours() &&
-          isToday(currentDate);
-        columns.push({ date: new Date(currentDate), label, isCurrentPeriod });
-        currentDate = addHours(currentDate, 1);
-        break;
+
     }
   }
 
@@ -262,12 +255,7 @@ export function getDefaultDateRange(zoomLevel: ZoomLevel): { start: Date; end: D
         end: addDays(startOfDay(today), 14)
       };
 
-    case 'hour':
-      // Show 12 hours before and 12 hours after
-      return {
-        start: addHours(today, -12),
-        end: addHours(today, 12)
-      };
+
   }
 }
 

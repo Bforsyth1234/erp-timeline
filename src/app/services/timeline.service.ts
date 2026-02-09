@@ -7,7 +7,6 @@ import {
   addMonths,
   addWeeks,
   addDays,
-  addHours,
   startOfMonth
 } from '../utils/date.utils';
 
@@ -45,13 +44,12 @@ export class TimelineService {
       case 'month': return 100;
       case 'week': return 120;
       case 'day': return 100;
-      case 'hour': return 60;
     }
   });
 
   constructor() {
-    // Initialize with default date range for month view
-    this.setZoomLevel('month');
+    // Initialize with default date range for day view (default per spec)
+    this.setZoomLevel('day');
   }
 
   /**
@@ -84,9 +82,6 @@ export class TimelineService {
         case 'day':
           newStart = addDays(currentStart, -7);
           break;
-        case 'hour':
-          newStart = addHours(currentStart, -6);
-          break;
       }
 
       this.startDateSignal.set(newStart);
@@ -103,9 +98,6 @@ export class TimelineService {
           break;
         case 'day':
           newEnd = addDays(currentEnd, 7);
-          break;
-        case 'hour':
-          newEnd = addHours(currentEnd, 6);
           break;
       }
 

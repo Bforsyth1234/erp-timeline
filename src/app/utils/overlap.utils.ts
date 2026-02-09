@@ -21,7 +21,9 @@ export function datesOverlap(
 
   // Two ranges overlap if one starts before the other ends
   // and the other starts before the first one ends
-  return s1 <= e2 && s2 <= e1;
+  const overlaps = s1 <= e2 && s2 <= e1;
+  console.log('[datesOverlap] Comparing:', { start1, end1, start2, end2, overlaps });
+  return overlaps;
 }
 
 /**

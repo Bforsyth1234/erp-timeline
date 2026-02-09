@@ -209,6 +209,10 @@
 // Date Input
 .date-input-wrapper {
   position: relative;
+
+  ::ng-deep ngb-datepicker {
+    z-index: $z-index-tooltip;
+  }
 }
 
 .date-input {

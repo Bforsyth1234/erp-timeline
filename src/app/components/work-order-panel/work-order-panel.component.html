@@ -66,28 +66,6 @@
         </ng-select>
       </div>
 
-      <!-- End Date -->
-      <div class="form-group">
-        <label class="form-label">End date</label>
-        <div class="date-input-wrapper">
-          <input
-            type="text"
-            class="form-input date-input"
-            [value]="formatDisplayDate(form.get('endDate')?.value)"
-            placeholder="MM.DD.YYYY"
-            [class.error]="hasError('endDate')"
-            readonly
-            #dpEndInput
-            ngbDatepicker
-            #dpEnd="ngbDatepicker"
-            (click)="dpEnd.toggle()"
-            [(ngModel)]="endDateModel"
-            [ngModelOptions]="{standalone: true}"
-            (dateSelect)="onEndDateChange($event)"
-          />
-        </div>
-      </div>
-
       <!-- Start Date -->
       <div class="form-group">
         <label class="form-label">Start date</label>
@@ -95,17 +73,31 @@
           <input
             type="text"
             class="form-input date-input"
-            [value]="formatDisplayDate(form.get('startDate')?.value)"
             placeholder="MM.DD.YYYY"
             [class.error]="hasError('startDate')"
             readonly
-            #dpStartInput
             ngbDatepicker
             #dpStart="ngbDatepicker"
-            (click)="dpStart.toggle()"
-            [(ngModel)]="startDateModel"
-            [ngModelOptions]="{standalone: true}"
-            (dateSelect)="onStartDateChange($event)"
+	            (click)="toggleDatepicker(dpStart, $event)"
+            formControlName="startDate"
+          />
+        </div>
+      </div>
+
+      <!-- End Date -->
+      <div class="form-group">
+        <label class="form-label">End date</label>
+        <div class="date-input-wrapper">
+          <input
+            type="text"
+            class="form-input date-input"
+            placeholder="MM.DD.YYYY"
+            [class.error]="hasError('endDate')"
+            readonly
+            ngbDatepicker
+            #dpEnd="ngbDatepicker"
+	            (click)="toggleDatepicker(dpEnd, $event)"
+            formControlName="endDate"
           />
         </div>
       </div>

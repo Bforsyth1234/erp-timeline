@@ -2,20 +2,23 @@
   <!-- Header Section -->
   <header class="timeline-header-section">
     <h1 class="timeline-title">Work Orders</h1>
-    <div class="timescale-selector">
-      <span class="timescale-label">Timescale</span>
-      <ng-select
-        [items]="zoomOptions"
-        bindLabel="label"
-        bindValue="value"
-        [ngModel]="selectedZoom()"
-        (ngModelChange)="onZoomChange($event)"
-        [clearable]="false"
-        [searchable]="false"
-        class="zoom-select"
-      >
-      </ng-select>
-    </div>
+	  <div class="timeline-controls" aria-label="Timeline header controls">
+	    <div class="timeline-controls__timescale">
+	      <span class="timeline-controls__label">Timescale</span>
+	      <ng-select
+	        [items]="zoomOptions"
+	        bindLabel="label"
+	        bindValue="value"
+	        [ngModel]="selectedZoom()"
+	        (ngModelChange)="onZoomChange($event)"
+	        [clearable]="false"
+	        [searchable]="false"
+	        class="zoom-select"
+	      >
+	      </ng-select>
+	    </div>
+	    <span class="timeline-controls__current-period">{{ currentPeriodLabel() }}</span>
+	  </div>
   </header>
 
   <!-- Timeline Grid Section -->
@@ -53,9 +56,6 @@
               [style.width.px]="columnWidth()"
               [class.current-period]="column.isCurrentPeriod"
             >
-              @if (column.isCurrentPeriod) {
-                <span class="current-period-badge">{{ currentPeriodLabel() }}</span>
-              }
               <span class="column-label">{{ column.label }}</span>
             </div>
           }
@@ -92,6 +92,7 @@
                 [class.hovered]="hoveredRowId() === workCenter.docId"
                 (mouseenter)="setHoveredRow(workCenter.docId)"
                 (mouseleave)="setHoveredRow(null)"
+                (mousemove)="onRowMouseMove($event)"
                 (click)="onTimelineClick($event, workCenter.docId)"
               >
                 <!-- Work order bars for this row -->
@@ -125,7 +126,11 @@
                 }
 
                 <!-- Click to add tooltip (shown on hover of empty area) -->
-                <div class="click-to-add-tooltip">Click to add dates</div>
+                <div
+                  class="click-to-add-tooltip"
+                  [class.visible]="hoveredRowId() === workCenter.docId && isOverEmptySpace()"
+                  [style.left.px]="tooltipLeft()"
+                >Click to add dates</div>
               </div>
             }
           </div>

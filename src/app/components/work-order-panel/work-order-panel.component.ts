@@ -10,20 +10,77 @@ import {
   signal
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule, FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
+import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { NgbDatepickerModule, NgbDateStruct, NgbInputDatepicker } from '@ng-bootstrap/ng-bootstrap';
+import {
+  NgbDatepickerModule,
+  NgbDateParserFormatter,
+  NgbDateStruct,
+  NgbInputDatepicker
+} from '@ng-bootstrap/ng-bootstrap';
 
 import { WorkOrderService } from '../../services/work-order.service';
 import { WorkOrderDocument, STATUS_OPTIONS, WorkOrderStatus } from '../../models/work-order.model';
 import { addDays, toISODateString } from '../../utils/date.utils';
 
+/**
+ * Custom NgbDateAdapter-style helpers to convert between NgbDateStruct and ISO strings.
+ * The form stores NgbDateStruct values for the datepicker fields, and we convert
+ * to ISO strings only when submitting.
+ */
+function dateStringToNgbDate(dateStr: string): NgbDateStruct | null {
+  if (!dateStr) return null;
+  // Parse ISO date string (YYYY-MM-DD) to avoid timezone issues with new Date()
+  const parts = dateStr.split('-');
+  return {
+    year: parseInt(parts[0], 10),
+    month: parseInt(parts[1], 10),
+    day: parseInt(parts[2], 10)
+  };
+}
+
+function ngbDateToString(date: NgbDateStruct | null): string {
+  if (!date) return '';
+  const month = String(date.month).padStart(2, '0');
+  const day = String(date.day).padStart(2, '0');
+  return `${date.year}-${month}-${day}`;
+}
+
+/**
+ * ng-bootstrap formatter/parser for the panel date inputs.
+ * Keeps the display format aligned with the UI placeholder: MM.DD.YYYY
+ */
+class DotDateParserFormatter extends NgbDateParserFormatter {
+  parse(value: string): NgbDateStruct | null {
+    if (!value) return null;
+    const parts = value.trim().split('.');
+    if (parts.length !== 3) return null;
+
+    const month = parseInt(parts[0], 10);
+    const day = parseInt(parts[1], 10);
+    const year = parseInt(parts[2], 10);
+
+    if (!Number.isFinite(month) || !Number.isFinite(day) || !Number.isFinite(year)) return null;
+    if (year < 1 || month < 1 || month > 12 || day < 1 || day > 31) return null;
+
+    return { year, month, day };
+  }
+
+  format(date: NgbDateStruct | null): string {
+    if (!date || !date.year) return '';
+    const month = String(date.month).padStart(2, '0');
+    const day = String(date.day).padStart(2, '0');
+    return `${month}.${day}.${date.year}`;
+  }
+}
+
 @Component({
   selector: 'app-work-order-panel',
   standalone: true,
-  imports: [CommonModule, FormsModule, ReactiveFormsModule, NgSelectModule, NgbDatepickerModule, NgbInputDatepicker],
+  imports: [CommonModule, ReactiveFormsModule, NgSelectModule, NgbDatepickerModule],
   templateUrl: './work-order-panel.component.html',
-  styleUrl: './work-order-panel.component.scss'
+  styleUrl: './work-order-panel.component.scss',
+  providers: [{ provide: NgbDateParserFormatter, useClass: DotDateParserFormatter }]
 })
 export class WorkOrderPanelComponent implements OnInit, OnChanges {
   @Input() mode: 'create' | 'edit' = 'create';
@@ -41,10 +98,6 @@ export class WorkOrderPanelComponent implements OnInit, OnChanges {
   statusOptions = STATUS_OPTIONS;
   errorMessage = signal<string>('');
   isSubmitting = signal(false);
-
-  // Date picker models
-  startDateModel: NgbDateStruct | null = null;
-  endDateModel: NgbDateStruct | null = null;
 
   ngOnInit(): void {
     this.initForm();
@@ -71,69 +124,25 @@ export class WorkOrderPanelComponent implements OnInit, OnChanges {
       defaultEndDate = this.workOrder.data.endDate;
     }
 
+    // Store NgbDateStruct in form controls for datepicker binding via formControlName.
+    // This avoids mixing ngModel + reactive forms which causes ExpressionChangedAfterItWasCheckedError.
     this.form = this.fb.group({
       name: [defaultName, [Validators.required, Validators.minLength(1)]],
       status: [defaultStatus, Validators.required],
-      startDate: [defaultStartDate, Validators.required],
-      endDate: [defaultEndDate, Validators.required]
+      startDate: [dateStringToNgbDate(defaultStartDate), Validators.required],
+      endDate: [dateStringToNgbDate(defaultEndDate), Validators.required]
     });
-
-    // Set date picker models
-    this.startDateModel = this.dateStringToNgbDate(defaultStartDate);
-    this.endDateModel = this.dateStringToNgbDate(defaultEndDate);
 
     this.errorMessage.set('');
   }
 
   /**
-   * Convert ISO date string to NgbDateStruct
+   * Opening the ngbDatepicker can flip form control status (ng-untouched -> ng-touched).
+   * Defer the toggle to the next microtask to avoid NG0100 in dev mode.
    */
-  private dateStringToNgbDate(dateStr: string): NgbDateStruct | null {
-    if (!dateStr) return null;
-    const date = new Date(dateStr);
-    return {
-      year: date.getFullYear(),
-      month: date.getMonth() + 1,
-      day: date.getDate()
-    };
-  }
-
-  /**
-   * Convert NgbDateStruct to ISO date string
-   */
-  private ngbDateToString(date: NgbDateStruct | null): string {
-    if (!date) return '';
-    const month = String(date.month).padStart(2, '0');
-    const day = String(date.day).padStart(2, '0');
-    return `${date.year}-${month}-${day}`;
-  }
-
-  /**
-   * Handle start date change
-   */
-  onStartDateChange(date: NgbDateStruct | null): void {
-    this.startDateModel = date;
-    this.form.patchValue({ startDate: this.ngbDateToString(date) });
-  }
-
-  /**
-   * Handle end date change
-   */
-  onEndDateChange(date: NgbDateStruct | null): void {
-    this.endDateModel = date;
-    this.form.patchValue({ endDate: this.ngbDateToString(date) });
-  }
-
-  /**
-   * Format date for display (MM.DD.YYYY)
-   */
-  formatDisplayDate(dateStr: string): string {
-    if (!dateStr) return '';
-    const date = new Date(dateStr);
-    const month = String(date.getMonth() + 1).padStart(2, '0');
-    const day = String(date.getDate()).padStart(2, '0');
-    const year = date.getFullYear();
-    return `${month}.${day}.${year}`;
+  toggleDatepicker(dp: NgbInputDatepicker, event?: MouseEvent): void {
+    event?.preventDefault();
+    Promise.resolve().then(() => dp.toggle());
   }
 
   /**
@@ -149,14 +158,18 @@ export class WorkOrderPanelComponent implements OnInit, OnChanges {
     this.errorMessage.set('');
 
     const formData = this.form.value;
+    // Convert NgbDateStruct back to ISO strings for the service
+    const startDateStr = ngbDateToString(formData.startDate);
+    const endDateStr = ngbDateToString(formData.endDate);
 
     if (this.mode === 'create') {
+      console.log('[WorkOrderPanel.onSubmit] Creating with workCenterId:', this.workCenterId);
       const result = this.workOrderService.create({
         name: formData.name,
         workCenterId: this.workCenterId,
         status: formData.status,
-        startDate: formData.startDate,
-        endDate: formData.endDate
+        startDate: startDateStr,
+        endDate: endDateStr
       });
 
       if (!result.valid) {
@@ -170,8 +183,8 @@ export class WorkOrderPanelComponent implements OnInit, OnChanges {
         name: formData.name,
         workCenterId: this.workCenterId,
         status: formData.status,
-        startDate: formData.startDate,
-        endDate: formData.endDate
+        startDate: startDateStr,
+        endDate: endDateStr
       });
 
       if (!result.valid) {
