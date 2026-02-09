@@ -7,6 +7,12 @@ $primary-blue: #5B5FC7;
 $primary-blue-hover: #4F52B3;
 $naologic-blue: #4361EE;
 
+// Timeline-specific (from Sketch: Nao Design System v2)
+$timeline-primary-shade2: #3E40DB; // Sketch swatch: (1).primary.shade2
+$timeline-timescale-label-text: #687196;
+$timeline-timescale-label-bg: #F1F3F8BF;
+$timeline-control-shadow-color: #C8CFE9;
+
 // Text Colors
 $text-dark: #1E2A47;
 $text-medium: #6B7280;
@@ -41,9 +47,9 @@ $bar-complete: #D1FAE5;
 $bar-blocked: #FEF3C7;
 
 // Current Month Indicator
-$current-month-bg: #DBEAFE;
-$current-month-text: #3B82F6;
-$current-month-line: #93C5FD;
+$current-month-bg: #D4D7FF;
+$current-month-text: $timeline-primary-shade2;
+$current-month-line: $timeline-primary-shade2;
 
 // ===========================================
 // Typography
