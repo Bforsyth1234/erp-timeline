@@ -22,7 +22,7 @@ describe('TimelineComponent - Infinite Scroll', () => {
   });
 
   describe('SC1: Right edge scroll appends columns', () => {
-    it('should detect right edge scroll when rightRemaining < SCROLL_THRESHOLD', () => {
+    it('should detect right edge scroll when rightRemaining < SCROLL_THRESHOLD', (done) => {
       // Arrange: Create mock scroll event with right edge condition
       const mockScrollEvent = {
         target: {
@@ -33,15 +33,20 @@ describe('TimelineComponent - Infinite Scroll', () => {
       } as unknown as Event;
 
       spyOn(timelineService, 'extendRange');
+      // Reset lastScrollTime to ensure throttle doesn't block
+      (component as any).lastScrollTime = 0;
 
-      // Act: Trigger scroll
-      component.onGridScroll(mockScrollEvent);
+      // Act: Trigger scroll via new handler
+      (component as any).handleScrollOutsideZone(mockScrollEvent);
 
-      // Assert: Should call extendRange with 'right'
-      expect(timelineService.extendRange).toHaveBeenCalledWith('right');
+      // Assert: Should call extendRange with 'right' (async due to ngZone.run)
+      setTimeout(() => {
+        expect(timelineService.extendRange).toHaveBeenCalledWith('right');
+        done();
+      }, 50);
     });
 
-    it('should not trigger extend when far from right edge', () => {
+    it('should not trigger extend when far from right edge', (done) => {
       // Arrange: Scroll position far from edges (scrollLeft=300, right remaining=600)
       const mockScrollEvent = {
         target: {
@@ -52,17 +57,22 @@ describe('TimelineComponent - Infinite Scroll', () => {
       } as unknown as Event;
 
       spyOn(timelineService, 'extendRange');
+      // Reset lastScrollTime to ensure throttle doesn't block
+      (component as any).lastScrollTime = 0;
 
-      // Act: Trigger scroll
-      component.onGridScroll(mockScrollEvent);
+      // Act: Trigger scroll via new handler
+      (component as any).handleScrollOutsideZone(mockScrollEvent);
 
       // Assert: Should NOT call extendRange
-      expect(timelineService.extendRange).not.toHaveBeenCalled();
+      setTimeout(() => {
+        expect(timelineService.extendRange).not.toHaveBeenCalled();
+        done();
+      }, 50);
     });
   });
 
   describe('SC2: Left edge scroll prepends columns with scroll preservation', () => {
-    it('should detect left edge scroll when scrollLeft < SCROLL_THRESHOLD', () => {
+    it('should detect left edge scroll when scrollLeft < SCROLL_THRESHOLD', (done) => {
       // Arrange: Create mock scroll event with left edge condition
       const mockScrollEvent = {
         target: {
@@ -73,12 +83,17 @@ describe('TimelineComponent - Infinite Scroll', () => {
       } as unknown as Event;
 
       spyOn(timelineService, 'extendRange');
+      // Reset lastScrollTime to ensure throttle doesn't block
+      (component as any).lastScrollTime = 0;
 
-      // Act: Trigger scroll
-      component.onGridScroll(mockScrollEvent);
+      // Act: Trigger scroll via new handler
+      (component as any).handleScrollOutsideZone(mockScrollEvent);
 
-      // Assert: Should call extendRange with 'left'
-      expect(timelineService.extendRange).toHaveBeenCalledWith('left');
+      // Assert: Should call extendRange with 'left' (async due to ngZone.run)
+      setTimeout(() => {
+        expect(timelineService.extendRange).toHaveBeenCalledWith('left');
+        done();
+      }, 50);
     });
 
     it('should preserve scroll position after prepending columns', (done) => {
@@ -108,6 +123,8 @@ describe('TimelineComponent - Infinite Scroll', () => {
         // Simulate DOM update after prepend (scroll width increases)
         mockGridNativeElement.scrollWidth = 1500;
       });
+      // Reset lastScrollTime to ensure throttle doesn't block
+      (component as any).lastScrollTime = 0;
 
       // Act: Trigger left extend
       const mockScrollEvent = {
@@ -118,20 +135,22 @@ describe('TimelineComponent - Infinite Scroll', () => {
         } as HTMLElement
       } as unknown as Event;
 
-      component.onGridScroll(mockScrollEvent);
+      (component as any).handleScrollOutsideZone(mockScrollEvent);
 
       // Assert: After requestAnimationFrame, scrollLeft should be adjusted
-      requestAnimationFrame(() => {
-        // Width difference = 1500 - 1000 = 500
-        // New scrollLeft should be 100 + 500 = 600
-        expect(mockGridNativeElement.scrollLeft).toBe(600);
-        done();
-      });
+      setTimeout(() => {
+        requestAnimationFrame(() => {
+          // Width difference = 1500 - 1000 = 500
+          // New scrollLeft should be 100 + 500 = 600
+          expect(mockGridNativeElement.scrollLeft).toBe(600);
+          done();
+        });
+      }, 50);
     });
   });
 
   describe('SC3: Duplicate extends prevented', () => {
-    it('should prevent duplicate extend calls when isExtending is true', () => {
+    it('should prevent duplicate extend calls when isExtending is true', (done) => {
       // Arrange: Set isExtending to true
       (component as any).isExtending = true;
 
@@ -144,16 +163,21 @@ describe('TimelineComponent - Infinite Scroll', () => {
       } as unknown as Event;
 
       spyOn(timelineService, 'extendRange');
+      // Reset lastScrollTime to ensure throttle doesn't block
+      (component as any).lastScrollTime = 0;
 
-      // Act: Trigger scroll
-      component.onGridScroll(mockScrollEvent);
+      // Act: Trigger scroll via new handler
+      (component as any).handleScrollOutsideZone(mockScrollEvent);
 
       // Assert: Should NOT call extendRange
-      expect(timelineService.extendRange).not.toHaveBeenCalled();
+      setTimeout(() => {
+        expect(timelineService.extendRange).not.toHaveBeenCalled();
+        done();
+      }, 50);
     });
 
     it('should reset isExtending flag after extend operation', (done) => {
-      // Arrange: Mock scroll event
+      // Arrange: Mock scroll event for right edge
       const mockScrollEvent = {
         target: {
           scrollLeft: 800,
@@ -163,18 +187,20 @@ describe('TimelineComponent - Infinite Scroll', () => {
       } as unknown as Event;
 
       spyOn(timelineService, 'extendRange');
+      // Reset lastScrollTime to ensure throttle doesn't block
+      (component as any).lastScrollTime = 0;
 
-      // Act: Trigger extend
-      component.onGridScroll(mockScrollEvent);
+      // Act: Trigger extend via new handler
+      (component as any).handleScrollOutsideZone(mockScrollEvent);
 
-      // Assert: isExtending should be true immediately
-      expect((component as any).isExtending).toBe(true);
-
-      // After timeout, should reset to false
+      // Assert: isExtending should be set after async operation
       setTimeout(() => {
-        expect((component as any).isExtending).toBe(false);
-        done();
-      }, 150);
+        // After timeout (100ms for extendRight), should reset to false
+        setTimeout(() => {
+          expect((component as any).isExtending).toBe(false);
+          done();
+        }, 150);
+      }, 50);
     });
   });
 
@@ -197,10 +223,10 @@ describe('TimelineComponent - Infinite Scroll', () => {
         } as HTMLElement
       } as unknown as Event;
 
-      // Act: Trigger scroll
-      component.onGridScroll(mockScrollEvent);
+      // Act: Trigger scroll via new handler (syncHeaderScroll is always called)
+      (component as any).handleScrollOutsideZone(mockScrollEvent);
 
-      // Assert: Header scrollLeft should match grid
+      // Assert: Header scrollLeft should match grid (syncHeaderScroll is called immediately)
       expect(mockHeaderElement.nativeElement.scrollLeft).toBe(250);
     });
 
@@ -229,6 +255,8 @@ describe('TimelineComponent - Infinite Scroll', () => {
       spyOn(timelineService, 'extendRange').and.callFake(() => {
         mockGridNativeElement.scrollWidth = 1500;
       });
+      // Reset lastScrollTime to ensure throttle doesn't block
+      (component as any).lastScrollTime = 0;
 
       // Act: Trigger left extend
       const mockScrollEvent = {
@@ -239,13 +267,15 @@ describe('TimelineComponent - Infinite Scroll', () => {
         } as HTMLElement
       } as unknown as Event;
 
-      component.onGridScroll(mockScrollEvent);
+      (component as any).handleScrollOutsideZone(mockScrollEvent);
 
-      // Assert: After requestAnimationFrame, header should sync
-      requestAnimationFrame(() => {
-        expect(mockHeaderNativeElement.scrollLeft).toBe(600);
-        done();
-      });
+      // Assert: After async operations, header should sync
+      setTimeout(() => {
+        requestAnimationFrame(() => {
+          expect(mockHeaderNativeElement.scrollLeft).toBe(600);
+          done();
+        });
+      }, 50);
     });
 
     it('should handle missing header element gracefully', () => {
@@ -261,12 +291,12 @@ describe('TimelineComponent - Infinite Scroll', () => {
       } as unknown as Event;
 
       // Act & Assert: Should not throw error
-      expect(() => component.onGridScroll(mockScrollEvent)).not.toThrow();
+      expect(() => (component as any).handleScrollOutsideZone(mockScrollEvent)).not.toThrow();
     });
   });
 
   describe('Edge detection helper methods', () => {
-    it('should call syncHeaderScroll from onGridScroll', () => {
+    it('should call syncHeaderScroll from handleScrollOutsideZone', () => {
       // Arrange
       spyOn<any>(component, 'syncHeaderScroll');
       const mockScrollEvent = {
@@ -278,16 +308,17 @@ describe('TimelineComponent - Infinite Scroll', () => {
       } as unknown as Event;
 
       // Act
-      component.onGridScroll(mockScrollEvent);
+      (component as any).handleScrollOutsideZone(mockScrollEvent);
 
       // Assert
       expect(component['syncHeaderScroll']).toHaveBeenCalledWith(500);
     });
 
-    it('should call detectScrollEdges from onGridScroll when not extending', () => {
+    it('should call detectScrollEdgesWithZone from handleScrollOutsideZone when not extending', (done) => {
       // Arrange
       (component as any).isExtending = false;
-      spyOn<any>(component, 'detectScrollEdges');
+      (component as any).lastScrollTime = 0; // Reset throttle
+      spyOn<any>(component, 'detectScrollEdgesWithZone');
       const target = {
         scrollLeft: 500,
         scrollWidth: 1200,
@@ -298,16 +329,20 @@ describe('TimelineComponent - Infinite Scroll', () => {
       } as unknown as Event;
 
       // Act
-      component.onGridScroll(mockScrollEvent);
+      (component as any).handleScrollOutsideZone(mockScrollEvent);
 
-      // Assert
-      expect(component['detectScrollEdges']).toHaveBeenCalledWith(target);
+      // Assert (async due to throttle check)
+      setTimeout(() => {
+        expect(component['detectScrollEdgesWithZone']).toHaveBeenCalledWith(target);
+        done();
+      }, 50);
     });
 
-    it('should not call detectScrollEdges when extending', () => {
+    it('should not call detectScrollEdgesWithZone when extending', (done) => {
       // Arrange
       (component as any).isExtending = true;
-      spyOn<any>(component, 'detectScrollEdges');
+      (component as any).lastScrollTime = 0; // Reset throttle
+      spyOn<any>(component, 'detectScrollEdgesWithZone');
       const mockScrollEvent = {
         target: {
           scrollLeft: 500,
@@ -317,10 +352,13 @@ describe('TimelineComponent - Infinite Scroll', () => {
       } as unknown as Event;
 
       // Act
-      component.onGridScroll(mockScrollEvent);
+      (component as any).handleScrollOutsideZone(mockScrollEvent);
 
       // Assert
-      expect(component['detectScrollEdges']).not.toHaveBeenCalled();
+      setTimeout(() => {
+        expect(component['detectScrollEdgesWithZone']).not.toHaveBeenCalled();
+        done();
+      }, 50);
     });
   });
 

@@ -6,7 +6,8 @@ import {
   ElementRef,
   inject,
   signal,
-  computed
+  computed,
+  NgZone
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -39,6 +40,7 @@ export class TimelineComponent implements OnInit, AfterViewInit {
   private workCenterService = inject(WorkCenterService);
   private workOrderService = inject(WorkOrderService);
   private timelineService = inject(TimelineService);
+  private ngZone = inject(NgZone);
 
   // Zoom level options (Day/Week/Month per spec)
   readonly zoomOptions: ZoomOption[] = [
@@ -92,6 +94,8 @@ export class TimelineComponent implements OnInit, AfterViewInit {
   // Infinite scroll state
   private isExtending = false;
   private readonly SCROLL_THRESHOLD = 200;
+  private lastScrollTime = 0;
+  private readonly SCROLL_THROTTLE_MS = 100;
 
   ngOnInit(): void {
     // Initialize timeline with day view (default per spec)
@@ -101,6 +105,13 @@ export class TimelineComponent implements OnInit, AfterViewInit {
   ngAfterViewInit(): void {
     // Scroll to center on current period after view init
     setTimeout(() => this.scrollToCurrentPeriod(), 100);
+
+    // SC-1: Set up scroll listener outside Angular zone for better performance
+    this.ngZone.runOutsideAngular(() => {
+      this.timelineGrid.nativeElement.addEventListener('scroll', (event) => {
+        this.handleScrollOutsideZone(event);
+      });
+    });
   }
 
   /**
@@ -136,15 +147,36 @@ export class TimelineComponent implements OnInit, AfterViewInit {
   }
 
   /**
-   * Sync header scroll with grid scroll and detect edges for infinite scroll
+   * Handle scroll events outside Angular zone with throttling
+   * SC-1 & SC-2: Run outside zone and throttle to 100ms
    */
-  onGridScroll(event: Event): void {
+  private handleScrollOutsideZone(event: Event): void {
     const target = event.target as HTMLElement;
+
+    // Always sync header scroll (cheap operation)
     this.syncHeaderScroll(target.scrollLeft);
 
+    // SC-2: Throttle edge detection to 100ms
+    const now = Date.now();
+    if (now - this.lastScrollTime < this.SCROLL_THROTTLE_MS) {
+      return;
+    }
+    this.lastScrollTime = now;
+
+    // Skip if already extending
     if (this.isExtending) return;
 
-    this.detectScrollEdges(target);
+    // Detect edges and extend if needed (inside zone)
+    this.detectScrollEdgesWithZone(target);
+  }
+
+  /**
+   * Sync header scroll with grid scroll and detect edges for infinite scroll
+   * This is kept for template binding compatibility
+   */
+  onGridScroll(event: Event): void {
+    // This method is now only used as a fallback if needed
+    // The actual scroll handling is done in handleScrollOutsideZone
   }
 
   /**
@@ -158,6 +190,21 @@ export class TimelineComponent implements OnInit, AfterViewInit {
 
   /**
    * Detect scroll edges and trigger extend operations
+   * SC-1: Run inside Angular zone when actually extending
+   */
+  private detectScrollEdgesWithZone(target: HTMLElement): void {
+    const { scrollLeft, scrollWidth, clientWidth } = target;
+    const rightRemaining = scrollWidth - (scrollLeft + clientWidth);
+
+    if (rightRemaining < this.SCROLL_THRESHOLD) {
+      this.ngZone.run(() => this.extendRight());
+    } else if (scrollLeft < this.SCROLL_THRESHOLD) {
+      this.ngZone.run(() => this.extendLeft());
+    }
+  }
+
+  /**
+   * Detect scroll edges and trigger extend operations (legacy method)
    */
   private detectScrollEdges(target: HTMLElement): void {
     const { scrollLeft, scrollWidth, clientWidth } = target;
@@ -322,15 +369,19 @@ export class TimelineComponent implements OnInit, AfterViewInit {
 
   /**
    * Extend timeline to the right (append future columns)
+   * SC-3: Reset isExtending after setTimeout completes
    */
   private extendRight(): void {
     this.isExtending = true;
     this.timelineService.extendRange('right');
-    setTimeout(() => this.isExtending = false, 100);
+    setTimeout(() => {
+      this.isExtending = false;
+    }, 100);
   }
 
   /**
    * Extend timeline to the left (prepend past columns) with scroll preservation
+   * SC-3: Reset isExtending inside requestAnimationFrame callback after scroll adjustment
    */
   private extendLeft(): void {
     this.isExtending = true;
@@ -345,7 +396,8 @@ export class TimelineComponent implements OnInit, AfterViewInit {
       const widthDifference = newScrollWidth - previousScrollWidth;
       grid.scrollLeft += widthDifference;
       this.timelineHeader.nativeElement.scrollLeft = grid.scrollLeft;
-      setTimeout(() => this.isExtending = false, 100);
+      // SC-3: Reset flag after scroll adjustment completes
+      this.isExtending = false;
     });
   }
 }
