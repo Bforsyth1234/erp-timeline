@@ -74,12 +74,24 @@ export class TimelineComponent implements OnInit, AfterViewInit {
     }
   });
 
+  // Current period index and badge position (for overlay below header)
+  readonly currentPeriodIndex = computed(() => this.timelineService.getCurrentPeriodIndex());
+  readonly currentPeriodBadgeLeft = computed(() => {
+    const index = this.currentPeriodIndex();
+    if (index < 0) return 0;
+    return index * this.columnWidth() + this.columnWidth() / 2;
+  });
+
   // Track hovered row
   hoveredRowId = signal<string | null>(null);
 
   // Tooltip state - tracks mouse position and whether over empty space
   tooltipLeft = signal(0);
   isOverEmptySpace = signal(false);
+
+  // Infinite scroll state
+  private isExtending = false;
+  private readonly SCROLL_THRESHOLD = 200;
 
   ngOnInit(): void {
     // Initialize timeline with day view (default per spec)
@@ -124,12 +136,37 @@ export class TimelineComponent implements OnInit, AfterViewInit {
   }
 
   /**
-   * Sync header scroll with grid scroll
+   * Sync header scroll with grid scroll and detect edges for infinite scroll
    */
   onGridScroll(event: Event): void {
     const target = event.target as HTMLElement;
+    this.syncHeaderScroll(target.scrollLeft);
+
+    if (this.isExtending) return;
+
+    this.detectScrollEdges(target);
+  }
+
+  /**
+   * Sync header scroll position with grid
+   */
+  private syncHeaderScroll(scrollLeft: number): void {
     if (this.timelineHeader) {
-      this.timelineHeader.nativeElement.scrollLeft = target.scrollLeft;
+      this.timelineHeader.nativeElement.scrollLeft = scrollLeft;
+    }
+  }
+
+  /**
+   * Detect scroll edges and trigger extend operations
+   */
+  private detectScrollEdges(target: HTMLElement): void {
+    const { scrollLeft, scrollWidth, clientWidth } = target;
+    const rightRemaining = scrollWidth - (scrollLeft + clientWidth);
+
+    if (rightRemaining < this.SCROLL_THRESHOLD) {
+      this.extendRight();
+    } else if (scrollLeft < this.SCROLL_THRESHOLD) {
+      this.extendLeft();
     }
   }
 
@@ -281,5 +318,34 @@ export class TimelineComponent implements OnInit, AfterViewInit {
    */
   get timelineWidth(): number {
     return this.columns().length * this.columnWidth();
+  }
+
+  /**
+   * Extend timeline to the right (append future columns)
+   */
+  private extendRight(): void {
+    this.isExtending = true;
+    this.timelineService.extendRange('right');
+    setTimeout(() => this.isExtending = false, 100);
+  }
+
+  /**
+   * Extend timeline to the left (prepend past columns) with scroll preservation
+   */
+  private extendLeft(): void {
+    this.isExtending = true;
+
+    const grid = this.timelineGrid.nativeElement;
+    const previousScrollWidth = grid.scrollWidth;
+
+    this.timelineService.extendRange('left');
+
+    requestAnimationFrame(() => {
+      const newScrollWidth = grid.scrollWidth;
+      const widthDifference = newScrollWidth - previousScrollWidth;
+      grid.scrollLeft += widthDifference;
+      this.timelineHeader.nativeElement.scrollLeft = grid.scrollLeft;
+      setTimeout(() => this.isExtending = false, 100);
+    });
   }
 }
