@@ -144,6 +144,7 @@
 .left-panel-rows {
   flex: 1;
   overflow-y: auto;
+  padding-top: 26px; // Match grid badge-overlay space (22px badge + 4px gap)
 }
 
 .left-panel-row {
@@ -195,6 +196,15 @@
   border-right: 1px solid $border-light;
   position: relative;
 
+}
+
+// Current period badge overlay (positioned below header, overlaying grid area)
+.current-period-badge-overlay {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  z-index: 8;
+  pointer-events: none;
 }
 
 .current-period-badge {
@@ -262,6 +272,7 @@
 
 .grid-rows {
   position: relative;
+  padding-top: 26px; // Space for current-period-badge overlay (22px badge + 4px gap)
 }
 
 .grid-row {
